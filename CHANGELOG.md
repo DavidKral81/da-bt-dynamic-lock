@@ -9,6 +9,8 @@ The version lives in one place per program, and everything else reads it:
 `phone/build.ps1` for the phone app (numbered on its own since 2.0). Change it
 there and nowhere else.
 
+## Unreleased
+
 ## 2.0.2 — 30 Nov 2026
 
 - **No more crash on a click on the tray icon after days of running.** The
