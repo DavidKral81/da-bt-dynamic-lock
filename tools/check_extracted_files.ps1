@@ -83,6 +83,10 @@ try {
         $moved++
     }
     Write-Output "Unpacked files: $moved could be deleted, $held held by the app."
+    # The measuring instrument: with no unpacked files in the redirected folder
+    # (a build that is not single-file, the redirection not taking effect) there
+    # was nothing to delete, and a surviving app would prove nothing.
+    if ($moved + $held -eq 0) { throw "no unpacked files in $base - the copy did not unpack there, so this run tests nothing" }
 
     # Left click: WM_TRAYCALLBACK (WM_APP + 1) with WM_LBUTTONUP in the low word.
     [void][DdlCheck.W]::PostMessageW($tray[0], 0x8001, [IntPtr]::Zero, [IntPtr]0x0202)
@@ -92,6 +96,12 @@ try {
     }
     elseif ((Get-Windows $p.Id 'WinUIDesktopWin32WindowClass' $true).Count -eq 0) {
         Write-Output 'FAIL: the app is alive, but no settings window opened.'
+        $code = 1
+    }
+    elseif ($held -eq 0) {
+        # Survived without holding a single file: what was deleted was not this
+        # copy's (left over from an earlier run), so the survival proves nothing.
+        Write-Output 'FAIL: the app survived, but it held none of the unpacked files - the deletion did not reach the files it runs from.'
         $code = 1
     }
     else {

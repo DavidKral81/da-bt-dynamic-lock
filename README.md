@@ -172,7 +172,16 @@ The Android build needs no Android Studio and no Gradle, but the tools
 of downloads that nothing at run time depends on, so they are deliberately
 kept out of the project. The script does **not**
 download them, it stops with an error when they are missing. Once they are
-there, the build works offline.
+there, the build works offline. What has to be there:
+
+```text
+android-tools\jdk\<any folder>\                  a JDK 17 (e.g. Temurin, Windows x64 ZIP, unpacked)
+android-tools\sdk\build-tools\34.0.0\            sdkmanager "build-tools;34.0.0"
+android-tools\sdk\platforms\android-34\          sdkmanager "platforms;android-34"
+```
+
+The SDK parts come from Google's Android command-line tools
+(`sdkmanager --sdk_root=<android-tools>\sdk ...`).
 
 Tests, to be run before any release:
 
@@ -184,7 +193,12 @@ dotnet run --project app-2.0\Installer.Tests   a full install and uninstall cycl
 DaBtDynamicLock.exe --self-check               the window's controls reach the file
 DaBtDynamicLock.exe --screenshot "<folder>"    photographs the windows to check the look
 py tools\check_docs.py                         checks the documentation against the code
+tools\check_extracted_files.ps1                the built program survives temp cleanup
+tools\check_crash_logged.ps1                   a crash of the built program reaches its log, once
 ```
+
+The last two run against the built installer and show a second tray icon
+for a few seconds; each says at the top what it does and what it leaves.
 
 ---
 

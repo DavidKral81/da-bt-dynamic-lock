@@ -241,11 +241,25 @@ internal static class EngineChecks
             reports.TryDequeue(out var failed) && failed is not null
                 && failed.Contains("could not be saved"));
 
-        // ...and the writer is not left stuck by it: the next save still runs.
+        // ...and the writer that failed is not left stuck by it: its next save
+        // still runs. The SAME writer - a second, healthy one proves nothing.
+        // Its folder is a file at first, so the first save fails; once the file
+        // is gone, the next one can go through.
+        string blockedFolder = Path.Combine(scratch, "writer-blocked");
+        File.WriteAllText(blockedFolder, "");
+        string blockedPath = Path.Combine(blockedFolder, "config.json");
+        var recovering = new SettingsWriter(blockedPath, reports.Enqueue);
         settings.SilenceSeconds = 45;
-        writer.Save(settings);
-        writer.Flush();
-        Check("a later save still goes through", 45.0, Settings.Load(path).Value.SilenceSeconds);
+        recovering.Save(settings);
+        recovering.Flush();
+        Check("...a writer whose save failed", true,
+            reports.TryDequeue(out var blockedReport) && blockedReport is not null);
+        File.Delete(blockedFolder);
+        settings.SilenceSeconds = 60;
+        recovering.Save(settings);
+        recovering.Flush();
+        Check("...still saves the next time it is asked", 60.0,
+            Settings.Load(blockedPath).Value.SilenceSeconds);
     }
 
     // ------------------------------------------------------------ log
@@ -288,6 +302,18 @@ internal static class EngineChecks
         leaving.Write("after the folder has gone");
         Check("a log told to stop writing does not bring its folder back", false,
             Directory.Exists(removed));
+
+        // The log gets attached to bug reports, and an exception's message
+        // carries the whole path - under the user's profile, so with the
+        // user's name in it. Whatever line brings one, the file must not.
+        string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var masked = new Log(Path.Combine(scratch, "log", "masked.log"), () => true);
+        masked.Write($"Could not find file '{profile.ToUpperInvariant()}\\AppData\\Local\\Temp\\x.dll'.");
+        string maskedText = File.ReadAllText(Path.Combine(scratch, "log", "masked.log"));
+        Check("a path under the user's profile reaches the log without the profile", false,
+            maskedText.Contains(profile, StringComparison.OrdinalIgnoreCase));
+        Check("...the rest of the path stays readable", true,
+            maskedText.Contains(@"%USERPROFILE%\AppData\Local\Temp\x.dll"));
     }
 
     // ------------------------------------------------------------ the loop
@@ -943,10 +969,23 @@ internal static class EngineChecks
         Check("...the process, to match it with its run", true, text.Contains("process 12004"));
         Check("...when it happened, in local time", true,
             text.Contains(crash.TimeUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")));
-        Check("...and not the folder, which holds the user's name", false,
-            text.Contains(@"C:\Users"));
         Check("Windows is asked about the last two weeks", now - TimeSpan.FromDays(14),
             askedSince);
+
+        // A copy that runs from under the user's profile - a build, a dry run,
+        // the unpacked files: the line names the program by what it is, never
+        // by its folder, which holds the user's name. The made-up profile is
+        // not this machine's, so the log's own masking cannot hide a slip here.
+        const string underProfile = @"C:\Users\someone\AppData\Local\build\DaBtDynamicLock.exe";
+        var fromProfile = crash with { AppPath = underProfile, ReportId = "0e0e0e0e-0000-0000-0000-0000000000aa" };
+        string fromProfileLog = Path.Combine(folder, "from-profile.log");
+        CrashReport.WriteEarlierCrashes(new Log(fromProfileLog, () => true), fromProfileLog,
+            underProfile, s => Answer(s, fromProfile), now);
+        string fromProfileText = Text(fromProfileLog);
+        Check("a crash of a copy under the user's profile is written too", true,
+            fromProfileText.Contains(fromProfile.ReportId));
+        Check("...without the folder, which holds the user's name", false,
+            fromProfileText.Contains(@"C:\Users"));
 
         CrashReport.WriteEarlierCrashes(log, logPath, program, s => Answer(s, crash), now);
         Check("the next start does not write it again", 1,

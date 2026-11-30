@@ -37,6 +37,14 @@ there and nowhere else.
   not work was untrue. Off that network or after the pause, the warning comes
   as before after the set time without a signal. The guards for someone at
   the keyboard or a full-screen app keep it.
+- **The log no longer carries the user's name.** Error messages name whole
+  paths, and most of the app's files sit under the user's profile; every line
+  now writes that folder as `%USERPROFILE%`. The log is what gets attached to
+  a bug report.
+- **The phone build looks for its tools in
+  `%LOCALAPPDATA%\da-bt-dynamic-lock-build\android-tools`** instead of a
+  folder next to the project, so the ~700 MB toolchain stays out of a folder
+  that is synced to the cloud. Building only; the apps are unchanged.
 
 ## 2.0.1 — 27 Oct 2026
 

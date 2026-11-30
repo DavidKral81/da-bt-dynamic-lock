@@ -43,10 +43,26 @@ public sealed class Log
     /// </summary>
     public void StopWritingFile() => _fileStopped = true;
 
+    /// <summary>
+    /// The user's profile folder, as it is replaced in every line. An exception's
+    /// message carries the whole path of the file it is about, and most of this
+    /// app's files - settings, log, the unpacked program in %TEMP%, a build -
+    /// sit under the profile, whose name is the user's. Masked here, in the one
+    /// place every line passes, rather than at each of the dozens of places
+    /// that log a message: one of those would be missed.
+    /// </summary>
+    private static readonly string Profile =
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile).TrimEnd('\\', '/');
+
+    /// <summary>The line with the user's profile folder written as %USERPROFILE%.</summary>
+    public static string Mask(string text) =>
+        Profile.Length == 0 ? text
+            : text.Replace(Profile, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Writes one line. Swallows nothing silently, raises nothing either.</summary>
     public void Write(string message)
     {
-        string line = $"{_clock():dd.MM.yyyy HH:mm:ss}  {message}";
+        string line = $"{_clock():dd.MM.yyyy HH:mm:ss}  {Mask(message)}";
         Console.WriteLine(line);        // visible when run from a console
         if (!_enabled() || _fileStopped)
             return;
@@ -92,7 +108,7 @@ public sealed class Log
             _rotateFailed = true;
             File.AppendAllText(_path,
                 $"{_clock():dd.MM.yyyy HH:mm:ss}  The log could not be rotated "
-                + $"({e.Message}) - it will keep growing past {MaxBytes / 1_000_000} MB."
+                + $"({Mask(e.Message)}) - it will keep growing past {MaxBytes / 1_000_000} MB."
                 + Environment.NewLine);
         }
     }

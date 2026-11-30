@@ -86,7 +86,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
             {
                 File.AppendAllText(
                     Path.Combine(AppInfo.ProgramFolder, "startup-error.txt"),
-                    $"{DateTime.Now:dd.MM.yyyy HH:mm:ss}  {e}\n\n");
+                    $"{DateTime.Now:dd.MM.yyyy HH:mm:ss}  {Log.Mask(e.ToString())}\n\n");
             }
             catch (Exception) { /* nowhere to write - nothing more to try */ }
 

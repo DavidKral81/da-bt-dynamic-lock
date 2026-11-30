@@ -23,8 +23,18 @@ $base  = $PSScriptRoot
 # uploaded with it. The path is built from LOCALAPPDATA, so it holds for any
 # account and needs no diacritics in this file.
 $tools = Join-Path $env:LOCALAPPDATA "da-bt-dynamic-lock-build\android-tools"
-if (-not (Test-Path "$tools\jdk")) {
-    throw "No tools in $tools. How to restore them is in that folder's '___LZE SMAZAT.txt' file."
+# Everything the build takes from there, checked up front: a missing piece
+# would otherwise end in a Copy-Item error that says nothing about why. The
+# message names what is missing and points to the README, which is in the
+# repository - a note inside the tools folder would be gone with the folder.
+$needed = @("$tools\jdk", "$tools\sdk\build-tools\34.0.0", "$tools\sdk\platforms\android-34\android.jar")
+$missing = @($needed | Where-Object { -not (Test-Path $_) })
+if ($missing.Count -gt 0) {
+    throw ("The Android build tools are missing: " + ($missing -join ", ") +
+        ". README.md (Building from source) says what goes where.")
+}
+if (-not (Get-ChildItem "$tools\jdk" -Directory)) {
+    throw "No JDK inside $tools\jdk. README.md (Building from source) says what goes where."
 }
 
 # The Android SDK tools (aapt2, d8, apksigner) are native and CANNOT handle

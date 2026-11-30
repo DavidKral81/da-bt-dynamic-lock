@@ -352,6 +352,11 @@ internal static class PlatformChecks
         Check("...in UTC", DateTimeKind.Utc, parsed?.TimeUtc.Kind);
         Check("a record without its fields is not made up", null,
             CrashRecords.Parse(xml.Replace("<Data Name='ExceptionCode'>c000027b</Data>", "")));
+        // The process id comes as "0x2ee4"; the code comes bare on this machine.
+        // Read both ways for both, so a Windows that writes the code with "0x"
+        // does not turn every crash into "could not be read".
+        Check("...an exception code written with 0x is read too", 0xC000027Bu,
+            CrashRecords.Parse(xml.Replace(">c000027b<", ">0xc000027b<"))?.ExceptionCode);
     }
 
     // ------------------------------------------------------------ Wi-Fi

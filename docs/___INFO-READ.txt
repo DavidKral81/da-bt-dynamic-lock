@@ -499,7 +499,13 @@ IN THE PROJECT FOLDER (source code)
   app-2.0\Installer.Tests\
   tools\check_docs.py      checks the manuals against reality and the
                            phone app's translations for gaps
-  tools\ble_scan.py        diagnostics: what can be heard nearby
+  tools\check_extracted_files.ps1
+                           checks that the built program survives
+                           temp cleanup
+  tools\check_crash_logged.ps1
+                           checks that a crash of the built program
+                           reaches the log, once
+  tools\ble_scan.py       diagnostics: what can be heard nearby
   tools\track.py           diagnostics: following a single device
   tools\analyze.py         evaluation of measurements from track.py
   tools\track_log.csv      the reference measurement analyze.py reads

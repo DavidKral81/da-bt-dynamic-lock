@@ -60,7 +60,13 @@ ENGLISH_ONLY = ["README.md", "docs/DESIGN.md", "requirements.txt",
                 ".gitignore", "phone/signing-key-README.txt"]
 
 # Files that must not contain a single accented character - see ascii_findings.
-ASCII_ONLY = ["phone/build.ps1", "app-2.0/build-setup.ps1"]
+# Every PowerShell script of the project, found rather than listed: a list
+# written by hand missed the two check scripts added in 2.0.2. Folders that
+# are not the project (SKIP_DIRS) and private dot-folders are left out.
+ASCII_ONLY = sorted(
+    p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*.ps1")
+    if not any(part in SKIP_DIRS or part.startswith(".")
+               for part in p.relative_to(ROOT).parts[:-1]))
 
 # The phone app's dictionary: both languages side by side, one put() per text.
 PHONE_TEXTS = "phone/src/java/cz/david/dabtdynamiclock/Texts.java"

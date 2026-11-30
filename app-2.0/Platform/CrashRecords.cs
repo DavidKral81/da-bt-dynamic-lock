@@ -171,8 +171,8 @@ public static class CrashRecords
 
         if (!DateTime.TryParse(time, CultureInfo.InvariantCulture,
                 DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var at)
-            || !uint.TryParse(Field("ExceptionCode"), NumberStyles.HexNumber,
-                CultureInfo.InvariantCulture, out uint code)
+            || !TryHex(Field("ExceptionCode"), out long codeRead)
+            || codeRead is < 0 or > uint.MaxValue
             || !TryHex(Field("ProcessId"), out long pid)
             || string.IsNullOrEmpty(Field("AppPath")))
             return null;
@@ -182,7 +182,7 @@ public static class CrashRecords
         TryHex(Field("ProcessCreationTime"), out long created);
 
         return new CrashRecord(at, Field("AppPath"), Field("AppVersion"),
-            Field("ModuleName"), Field("ModuleVersion"), code, (int)pid, created,
+            Field("ModuleName"), Field("ModuleVersion"), (uint)codeRead, (int)pid, created,
             Field("IntegratorReportId"));
     }
 
