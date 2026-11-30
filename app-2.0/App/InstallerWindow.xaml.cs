@@ -72,6 +72,7 @@ public sealed partial class InstallerWindow : Window
 
         WindowLayout.PaintTitleBar(AppWindow, Root);
         WindowLayout.SetWindowIcon(Handle);
+        Root.SizeChanged += (_, e) => GrowIfCut(e.NewSize.Height);
 
         // Closing the window ends the process. There is no tray icon and no
         // loop behind this one - leaving it would keep an invisible copy of the
@@ -138,6 +139,28 @@ public sealed partial class InstallerWindow : Window
         int heightDip = Math.Max(MinHeightDip,
             (int)Math.Ceiling(Root.DesiredSize.Height + frameHigh));
 
+        var (x, y, w, h) = WindowLayout.Centred(WidthDip, heightDip);
+        AppWindow.MoveAndResize(new RectInt32(x, y, w, h));
+    }
+
+    /// <summary>
+    /// Grows the window when the content, as actually laid out, is taller than
+    /// what FitToContent measured. Measured 30.11.2026 at 150 %: the first
+    /// screen measured 397 DIP but was laid out at 398, so the window was a
+    /// pixel short and the bottom was cut off - measuring again after showing
+    /// gave 397 again, so only the laid-out height can be trusted. Called on
+    /// every change of the content's size; it only ever grows the window.
+    /// </summary>
+    private void GrowIfCut(double laidOut)
+    {
+        double scale = WindowLayout.ScaleOf(Handle);
+        var outer = AppWindow.Size;
+        var inner = AppWindow.ClientSize;
+        if (inner.Height <= 0 || outer.Height <= inner.Height
+            || laidOut <= inner.Height / scale + 0.01)
+            return;
+        double frameHigh = (outer.Height - inner.Height) / scale;
+        int heightDip = (int)Math.Ceiling(laidOut + frameHigh);
         var (x, y, w, h) = WindowLayout.Centred(WidthDip, heightDip);
         AppWindow.MoveAndResize(new RectInt32(x, y, w, h));
     }

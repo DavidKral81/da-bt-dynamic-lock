@@ -16,6 +16,10 @@ there and nowhere else.
   little wider or narrower at every switch of page. The width is now set in
   one place for all pages, and the picture run (`--screenshot`) reports pages
   that differ.
+- **The installer window is no longer a pixel short at 150 % display scale.**
+  Its height was taken from the content measured before the window was on
+  screen, which came out 1 DIP less than the content laid out there. The
+  window now grows to the laid-out height whenever that is taller.
 
 ## 2.0.2 — 30 Nov 2026
 
