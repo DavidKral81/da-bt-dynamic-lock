@@ -16,8 +16,9 @@ Nothing worse happens, but it is a nuisance.
 
 Why it lives here and not with the toolchain
 --------------------------------------------
-The build tools sit in `_android-build` (~700 MB), a folder next to the
-project folder, meant to be deleted once it is no longer needed. The key
+The build tools sit in `%LOCALAPPDATA%\da-bt-dynamic-lock-build\android-tools`
+(~700 MB), outside the project, meant to be deleted once they are no longer
+needed. The key
 does not belong there - it belongs to the project.
 
 Password

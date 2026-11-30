@@ -485,8 +485,9 @@ Verze 1.x (Python) ve složce projektu už není; zůstává v historii
 a ve vydáních 1.x na GitHubu.
 
 Nástroje pro sestavení aplikace pro Android (Java + Android SDK,
-~700 MB) leží ve složce _android-build O ÚROVEŇ VÝŠ, tedy vedle
-složky projektu. Nejsou jeho součástí a jdou kdykoli smazat.
+~700 MB) leží mimo projekt, ve složce
+%LOCALAPPDATA%\da-bt-dynamic-lock-build\android-tools. Nejsou jeho
+součástí a jdou kdykoli smazat.
 
 
 
@@ -570,4 +571,4 @@ SESTAVENÍ APLIKACE PRO TELEFON
 
 Zdrojový kód je v  phone\src\ , hotová APK se objeví rovnou
 v  phone\ . Nepotřebuje internet ani Android Studio, jen nástroje
-ve složce _android-build vedle složky projektu (o úroveň výš).
+ve složce %LOCALAPPDATA%\da-bt-dynamic-lock-build\android-tools.

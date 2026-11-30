@@ -39,10 +39,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Folders that are not the project: the virtual environment holds thousands of
 # files (pip alone ships an installer.py), and a name found in there would vouch
-# for a path the project does not have. _android-build sits outside the project
-# since 08.09.2026, so it is skipped only in case it ever comes back.
-SKIP_DIRS = {".git", ".venv", "_android-build", "_output", "_build",
-             "__pycache__", "dist", "build"}
+# for a path the project does not have. The Android toolchain (android-tools,
+# formerly _android-build) sits outside the project, so it is skipped only in
+# case it ever comes back.
+SKIP_DIRS = {".git", ".venv", "android-tools", "_android-build", "_output",
+             "_build", "__pycache__", "dist", "build"}
 
 # Prose that ships or that anyone on GitHub reads.
 DOCS = [
@@ -89,7 +90,6 @@ ALLOWED_MISSING = {
     "signing-key-DO-NOT-DELETE.jks": "the key itself is never committed",
     "signing-key-password.txt": "never committed, by design",
     "_output": "created by the tools when they run",
-    "_android-build": "downloaded toolchain, outside the project entirely",
     ".venv": "created locally by the developer",
 }
 
