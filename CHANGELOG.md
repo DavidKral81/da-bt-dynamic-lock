@@ -11,6 +11,12 @@ there and nowhere else.
 
 ## Unreleased
 
+- **The cards in the settings window are the same width on every page.**
+  Each page used to size itself to its own content, so the cards came out a
+  little wider or narrower at every switch of page. The width is now set in
+  one place for all pages, and the picture run (`--screenshot`) reports pages
+  that differ.
+
 ## 2.0.2 — 30 Nov 2026
 
 - **No more crash on a click on the tray icon after days of running.** The

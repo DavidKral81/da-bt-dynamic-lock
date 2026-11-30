@@ -611,6 +611,9 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
                 OpenSettingsWindow();
                 if (_settingsWindow is not null)
                 {
+                    // The settings pages side by side: the same width on every
+                    // page, or the cards jump when the page is switched.
+                    var pageWidths = new List<(string Page, double Width)>();
                     for (int page = 0; page < _settingsWindow.PageCount; page++)
                     {
                         _settingsWindow.ShowPage(page);
@@ -619,6 +622,8 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
                         // 400 ms, and two runs of the same build then differed
                         // in that one picture (measured 16.09.2026).
                         await Task.Delay(page == 0 ? 1200 : 400);
+                        if (_settingsWindow.SettingsPageWidth is double pageWidth)
+                            pageWidths.Add((_settingsWindow.PageName, pageWidth));
                         string name = $"settings-{page + 1}-{_settingsWindow.PageName}-{language}";
                         Note(problems, Screenshot.Save(_settingsWindow.Handle,
                             Path.Combine(folder, name + ".png"), prints));
@@ -637,6 +642,11 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
                             await Task.Delay(200);
                         }
                     }
+                    if (pageWidths.Count > 1
+                        && pageWidths.Max(p => p.Width) - pageWidths.Min(p => p.Width) > 0.5)
+                        problems.Add($"the settings pages are not the same width ({language}: "
+                            + string.Join(", ", pageWidths.Select(p => $"{p.Page} {p.Width:F1}"))
+                            + " DIP)");
                     _settingsWindow.HideWindow();
                 }
 

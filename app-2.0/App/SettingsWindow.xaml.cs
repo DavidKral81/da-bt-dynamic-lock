@@ -37,6 +37,13 @@ public sealed partial class SettingsWindow : Window
     private const int MinWidthDip = 900;
     private const int MinHeightDip = 520;
 
+    /// <summary>
+    /// The widest a settings page gets - the "640" in the sums above. A line of
+    /// text stretched across a wide monitor is hard to read; the chart page
+    /// has no such ceiling.
+    /// </summary>
+    private const double SettingsColumnDip = 640;
+
     // The values themselves live in Choices, because the tray menu offers the
     // same settings and two lists of the same numbers would drift apart.
     // They are the ones 1.5 offered, value for value (its settings cards): a settings file one version writes and the other
@@ -69,6 +76,18 @@ public sealed partial class SettingsWindow : Window
     {
         _host = host;
         InitializeComponent();
+
+        // Every settings page as wide as the space there is, up to one column
+        // width - decided here, once, for all of them. A ceiling on each page
+        // (MaxWidth with Left) let the page shrink to its own content, so the
+        // cards came out 594, 603 and 629 DIP wide on the three pages and
+        // jumped at every switch.
+        Pages.SizeChanged += (_, e) =>
+        {
+            double width = Math.Min(e.NewSize.Width, SettingsColumnDip);
+            foreach (var page in new FrameworkElement[] { PagePhone, PageLocking, PageApp })
+                page.Width = width;
+        };
 
         Handle = WindowNative.GetWindowHandle(this);
         Title = AppInfo.Name;
@@ -218,6 +237,16 @@ public sealed partial class SettingsWindow : Window
     /// </summary>
     internal string PageName =>
         (Nav.SelectedItem as FrameworkElement)?.Tag as string ?? "page";
+
+    /// <summary>
+    /// How wide the settings page on show is, in DIP; null on the chart page,
+    /// which takes the whole width on purpose. The picture run compares it
+    /// across the pages: the cards came out a different width on every page
+    /// twice, each time because the width followed the page's own content.
+    /// </summary>
+    internal double? SettingsPageWidth =>
+        new FrameworkElement[] { PagePhone, PageLocking, PageApp }
+            .FirstOrDefault(p => p.Visibility == Visibility.Visible)?.ActualWidth;
 
     /// <summary>
     /// Where and how big the window opens: the size it was left at, or the one

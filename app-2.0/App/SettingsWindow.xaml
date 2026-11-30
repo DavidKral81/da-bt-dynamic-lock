@@ -137,7 +137,10 @@
                  width, because a squeezed chart says nothing. The settings
                  pages keep theirs - a line of text
                  stretched across a wide monitor is hard to read, and this
-                 project's own rules say to hold a column at about 600. -->
+                 project's own rules say to hold a column at about 600. The
+                 width of the settings pages is set in SettingsWindow.xaml.cs
+                 (SettingsColumnDip), the same for all of them: a MaxWidth on
+                 each page let it shrink to its own content. -->
             <Grid x:Name="Pages" HorizontalAlignment="Stretch"
                   MinHeight="{Binding ViewportHeight, ElementName=PagesScroller}">
 
@@ -200,7 +203,7 @@
                 </Grid>
 
                 <!-- ======== phone -->
-                <StackPanel x:Name="PagePhone" Spacing="14" Visibility="Collapsed" MaxWidth="640" HorizontalAlignment="Left">
+                <StackPanel x:Name="PagePhone" Spacing="14" Visibility="Collapsed" HorizontalAlignment="Left">
                     <TextBlock x:Name="TitlePhone" Text="" FontSize="24" FontWeight="SemiBold"/>
 
                     <Border Style="{StaticResource Card}">
@@ -256,7 +259,7 @@
                 </StackPanel>
 
                 <!-- ======== locking -->
-                <StackPanel x:Name="PageLocking" Spacing="14" Visibility="Collapsed" MaxWidth="640" HorizontalAlignment="Left">
+                <StackPanel x:Name="PageLocking" Spacing="14" Visibility="Collapsed" HorizontalAlignment="Left">
                     <TextBlock x:Name="TitleLocking" Text="" FontSize="24" FontWeight="SemiBold"/>
 
                     <Border Style="{StaticResource Card}">
@@ -440,7 +443,7 @@
 
 
                 <!-- ======== app -->
-                <StackPanel x:Name="PageApp" Spacing="14" Visibility="Collapsed" MaxWidth="640" HorizontalAlignment="Left">
+                <StackPanel x:Name="PageApp" Spacing="14" Visibility="Collapsed" HorizontalAlignment="Left">
                     <TextBlock x:Name="TitleApp" Text="" FontSize="24" FontWeight="SemiBold"/>
 
                     <!-- The language, as an ordinary drop-down like every other
