@@ -163,7 +163,8 @@ ZAMYKÁNÍ
         Ticho, po kterém se zamyká     12 s až 120 s (výchozí 45 s).
                                        Po změně se ticho měří znovu od
                                        nuly, takže kratší doba nezamkne
-                                       hned, ale s odpočtem jako vždy
+                                       hned, ale až po uplynutí nové
+                                       doby (s odpočtem, je-li zapnutý)
         Dosah                          viz oddíl 6
         Nezamykat, když…               dvě pojistky pro případ, že telefon
                                        zmlkne, zatímco uživatel sedí u

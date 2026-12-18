@@ -565,6 +565,17 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
                 return;
             }
 
+            // The settings the pictures are taken with, so what they show does
+            // not depend on what a previous run happened to leave in the file.
+            // The threshold matters most: without one the chart draws no
+            // threshold line and no weak signal at all, so half the legend would
+            // be missing from every picture. Set BEFORE the tick below: the loop
+            // measures the silence afresh whenever its limit changes, and a
+            // change seen only after the sample reading wiped that reading out.
+            _settings.Target = SampleDevices[0].Name;
+            _settings.RssiThreshold = -80;
+            _settings.SilenceSeconds = 45;
+
             await Task.Delay(TimeSpan.FromSeconds(1));      // let the first tick run
 
             // The loop is stopped for the rest of this. It ticks twice a second
@@ -1341,15 +1352,6 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
     {
         double now = NowMonotonic();
         var wobble = new Random(1);     // fixed seed: the same picture every time
-
-        // The settings the pictures are taken with, so what they show does not
-        // depend on what a previous run happened to leave in the file. The
-        // threshold matters most: without one the chart draws no threshold line
-        // and no weak signal at all, so half the legend would be missing from
-        // every picture.
-        _settings.Target = SampleDevices[0].Name;
-        _settings.RssiThreshold = -80;
-        _settings.SilenceSeconds = 45;
 
         // The stretch the app was not running for. Named once and used by both
         // the band and the readings: a picture that draws signal THROUGH the

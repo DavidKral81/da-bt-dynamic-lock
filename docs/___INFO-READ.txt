@@ -168,7 +168,8 @@ LOCKING
                                        After a change the silence is
                                        measured again from zero, so a
                                        shorter time does not lock at
-                                       once but with the usual countdown
+                                       once but only after the new time
+                                       (with the countdown, if it is on)
         Range                          see section 6
         Do not lock while…             two safeguards for when the
                                        phone goes quiet while somebody

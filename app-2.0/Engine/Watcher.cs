@@ -100,6 +100,9 @@ public sealed class Watcher
 
     /// <summary>The silence before locking the last tick decided with; null before the first.</summary>
     private double? _silenceLimit;
+
+    /// <summary>Which guards held the lock off on the last tick, for the log.</summary>
+    private bool _typingHeld, _screenHeld;
     private bool _wlanCheckFailed;
     private double? _lockFailureLoggedAt;
 
@@ -203,8 +206,8 @@ public sealed class Watcher
         var cfg = _settings();
 
         // The silence before locking was changed. Cut below the silence already
-        // measured, it locked the screen that instant with no countdown (seen in
-        // use on 18.12.2026). Whoever changes the setting is at the computer, so
+        // measured, it locked the screen that instant with no countdown.
+        // Whoever changes the setting is at the computer, so
         // the measured silence means nothing any more: it starts over. Here, not
         // in the window, so the tray menu and anything else that changes it is
         // covered by the same line.
@@ -246,13 +249,23 @@ public sealed class Watcher
             decision = DecisionMaker.Decide(cfg.ForWatching(), _watch.Silence(),
                 _watch.Armed, pause, idle, locked, trusted, fullScreen);
         }
-        // Say when a guard starts holding the lock off, and which one. Without
-        // it the log showed only the end ("Watching resumed after
-        // 'idle_guard'"), and on 18.12.2026 which guard had kept a computer
-        // open for eight minutes had to be pieced together from the settings.
-        if (decision.Reason == "idle_guard" && _notWatching != "idle_guard")
-            _log.Write($"Locking held off - {GuardText(cfg, idle, fullScreen)} "
+        // Say when a guard starts holding the lock off, and which one - again
+        // whenever another guard joins in (typing, then the screen), because
+        // the one that joins may be the one left holding it once the first
+        // lets go. Not when one drops out: the remaining one has been named
+        // already, and the typing guard lets go every time the hands stop.
+        // Without this the log showed only the end ("Watching resumed after
+        // 'idle_guard'"), and which guard had kept the computer open had to be
+        // pieced together from the settings.
+        var watch = cfg.ForWatching();
+        bool holding = decision.Reason == "idle_guard";
+        bool typing = holding && DecisionMaker.TypingGuardHolds(watch, idle);
+        bool screen = holding && DecisionMaker.FullScreenGuardHolds(watch, fullScreen);
+        if ((typing && !_typingHeld) || (screen && !_screenHeld))
+            _log.Write($"Locking held off - {GuardText(typing, screen)} "
                 + $"(silence {_watch.Silence() ?? 0:F0} s).");
+        _typingHeld = typing;
+        _screenHeld = screen;
 
         _notWatching = DecisionMaker.NotWatching.Contains(decision.Reason)
             ? decision.Reason : null;
@@ -319,14 +332,11 @@ public sealed class Watcher
     }
 
     /// <summary>
-    /// Which guard holds the lock off, for the log. Asks the same two questions
-    /// Decide() asks, from the same place, so the two cannot disagree.
+    /// Which guard holds the lock off, for the log. The caller asks the same two
+    /// questions Decide() asks, from the same place, so the two cannot disagree.
     /// </summary>
-    private static string GuardText(Settings cfg, double idle, bool fullScreen)
+    private static string GuardText(bool typing, bool screen)
     {
-        var watch = cfg.ForWatching();
-        bool typing = DecisionMaker.TypingGuardHolds(watch, idle);
-        bool screen = DecisionMaker.FullScreenGuardHolds(watch, fullScreen);
         return (typing, screen) switch
         {
             (true, true) => "the mouse or keyboard is in use and something fills the screen",

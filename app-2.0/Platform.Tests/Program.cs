@@ -290,9 +290,9 @@ internal static class PlatformChecks
         Console.WriteLine($"        (right now it says: "
             + $"{(reading.Value ? "yes, something is full screen" : "no")})");
 
-        // Shapes of real windows, measured on 18.12.2026 (125 % / 150 %, so the
-        // numbers are scaled). ⚠ The first one held the lock off for eight
-        // minutes with nobody at the desk: the portrait monitor has no task bar,
+        // Shapes of real windows, measured (125 % / 150 %, so the numbers are
+        // scaled). ⚠ The first one held the lock off with nobody at the desk:
+        // the portrait monitor has no task bar,
         // so its work area IS the whole monitor and a maximised window covered
         // it. A browser that goes full screen from a maximised window stays
         // "maximised" to Windows (IsZoomed), so that cannot tell them apart -

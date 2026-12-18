@@ -854,18 +854,10 @@ internal static class EngineChecks
     }
 
     /// <summary>
-    /// The guard that holds the lock off while something fills the screen.
-    ///
-    /// Run through the loop rather than over Decide() alone: Core.Tests already
-    /// proves the decision, and what breaks in practice is the wiring - a
-    /// setting the loop never passes on, or a reading it never asks for.
-    /// </summary>
-    /// <summary>
     /// Shortening the silence before locking below the silence already measured
-    /// locked the screen that instant, with no countdown (seen in use on
-    /// 18.12.2026: 45 s cut down while the phone had been quiet for longer).
-    /// Whoever changes the setting is sitting at the computer, so the measured
-    /// silence says nothing any more - it starts over, as after sleep.
+    /// locked the screen that instant, with no countdown. Whoever changes the
+    /// setting is sitting at the computer, so the measured silence says nothing
+    /// any more - it starts over, as after sleep.
     /// </summary>
     static void CheckSilenceLimitChange(string scratch)
     {
@@ -899,8 +891,29 @@ internal static class EngineChecks
         Check("an unchanged limit still locks", true, still.System.LocksAttempted > 0);
         Check("...and logs no change", false,
             still.LogText.Contains("The silence before locking changed"));
+
+        // Changed while the countdown is on screen: the box goes, and the full
+        // new time runs before the next one - lengthening counts as a change too.
+        var mid = new Rig(scratch, "silence-mid-countdown", dryRun: false);
+        mid.Hear();
+        mid.Tick();
+        mid.RoomKeepsChattering = true;
+        for (int i = 0; i < 34; i++) mid.Tick();    // 17 s of 20: countdown
+        Check("the countdown is on screen", true, mid.View.CountdownVisible);
+        mid.Cfg.SilenceSeconds = 30;
+        mid.Tick();
+        Check("a change takes the countdown box down", false, mid.View.CountdownVisible);
+        for (int i = 0; i < 40; i++) mid.Tick();    // 20 s, under the new 30
+        Check("...and nothing locks before the new time", 0, mid.System.LocksAttempted);
     }
 
+    /// <summary>
+    /// The guard that holds the lock off while something fills the screen.
+    ///
+    /// Run through the loop rather than over Decide() alone: Core.Tests already
+    /// proves the decision, and what breaks in practice is the wiring - a
+    /// setting the loop never passes on, or a reading it never asks for.
+    /// </summary>
     static void CheckFullScreenGuard(string scratch)
     {
         Console.WriteLine("\nThe guard for something filling the screen:");
@@ -922,10 +935,9 @@ internal static class EngineChecks
         Check("...and the loop really asked", true, r.System.FullScreenAsked > 0);
 
         // The log has to say WHICH guard holds the lock off, and when it
-        // started. On 18.12.2026 the computer stood open for eight minutes and
-        // the log only showed the end ("Watching resumed after 'idle_guard'");
-        // which of the two guards it was had to be pieced together from the
-        // settings file.
+        // started. The log used to show only the end ("Watching resumed after
+        // 'idle_guard'"), and which of the two guards it was had to be pieced
+        // together from the settings file.
         Check("the log says the full-screen guard holds the lock off, once", 1,
             r.LogText.Split("Locking held off - something fills the screen").Length - 1);
 
@@ -939,6 +951,28 @@ internal static class EngineChecks
         Check("the typing guard holds the lock off too", 0, typing.System.LocksAttempted);
         Check("...and the log names that guard instead", 1,
             typing.LogText.Split("Locking held off - the mouse or keyboard is in use").Length - 1);
+
+        // A second guard joining in is logged too: once the hands stop, it is
+        // the one left holding the lock off, and the log must not go on
+        // naming the keyboard. The typing guard letting go adds no line.
+        var both = new Rig(scratch, "guard-handover", dryRun: false);
+        both.Cfg.IdleGuard = true;
+        both.Cfg.FullScreenGuard = true;
+        both.System.Idle = 2;
+        both.Hear();
+        both.Tick();
+        both.RoomKeepsChattering = true;
+        for (int i = 0; i < 60; i++) both.Tick();       // typing holds it
+        both.System.FullScreen = true;
+        both.Tick();                                    // the screen joins in
+        both.System.Idle = 999;
+        for (int i = 0; i < 10; i++) both.Tick();       // the hands stop
+        Check("a guard joining in is logged", 1,
+            both.LogText.Split("Locking held off - the mouse or keyboard is in use and "
+                + "something fills the screen").Length - 1);
+        Check("...and one letting go is not", 2,
+            both.LogText.Split("Locking held off").Length - 1);
+        Check("...and the lock stays held", 0, both.System.LocksAttempted);
 
         // ⚠ THE FILM ENDS AND THE COUNTDOWN HAS TO START OVER. Found in
         // use on 26.09.2026: leaving full screen locked the screen THAT INSTANT,

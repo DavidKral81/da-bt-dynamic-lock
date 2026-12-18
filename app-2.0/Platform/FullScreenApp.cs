@@ -81,7 +81,13 @@ public static class FullScreenApp
         if (monitor == 0 || !GetMonitorInfoW(monitor, ref info))
             return false;
 
-        bool resizableFrame = (GetWindowLongW(window, GwlStyle) & WsThickFrame) != 0;
+        // A window on screen always carries WS_VISIBLE, so a style of 0 can only
+        // be a failed reading (the window went in the meantime) - and a failed
+        // reading means "not full screen", as everywhere in this class.
+        int style = GetWindowLongW(window, GwlStyle);
+        if (style == 0)
+            return false;
+        bool resizableFrame = (style & WsThickFrame) != 0;
         return CountsAsFullScreen(new WindowShape(
             rect.Left, rect.Top, rect.Right, rect.Bottom,
             info.rcMonitor.Left, info.rcMonitor.Top, info.rcMonitor.Right, info.rcMonitor.Bottom,
@@ -100,14 +106,16 @@ public static class FullScreenApp
     /// </summary>
     public static bool CountsAsFullScreen(WindowShape w)
     {
-        // ⚠ An ordinary window keeps its resizable frame, maximised or not.
-        // Comparing with the monitor alone was not enough (18.12.2026): a
-        // monitor without a task bar has a work area as big as the monitor, so
-        // a maximised editor there covered it and held the lock off with nobody
-        // at the desk. Measured the same day: every maximised window kept the
-        // frame; Edge and Firefox in full screen had none. Edge gone full screen
-        // from a maximised window still reports "maximised", so that flag
-        // would not do.
+        // ⚠ A window with a resizable frame is not full screen, maximised or not.
+        // Comparing with the monitor alone was not enough: a monitor without a
+        // task bar has a work area as big as the monitor, so a maximised editor
+        // there covered it and held the lock off with nobody at the desk.
+        // Measured: every maximised window tried (an editor, two browsers, a
+        // word processor, a chat app) kept the frame; both browsers in full
+        // screen had none. A window without the frame that is merely maximised
+        // still counts - none was found, but it was not looked for everywhere.
+        // Edge gone full screen from a maximised window still reports
+        // "maximised", so that flag would not do.
         if (w.ResizableFrame)
             return false;
 
