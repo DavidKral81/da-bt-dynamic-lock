@@ -97,6 +97,9 @@ public sealed class Watcher
     private bool _screenLocked;
     private bool _alerted;
     private string? _notWatching;
+
+    /// <summary>The silence before locking the last tick decided with; null before the first.</summary>
+    private double? _silenceLimit;
     private bool _wlanCheckFailed;
     private double? _lockFailureLoggedAt;
 
@@ -198,6 +201,21 @@ public sealed class Watcher
         }
 
         var cfg = _settings();
+
+        // The silence before locking was changed. Cut below the silence already
+        // measured, it locked the screen that instant with no countdown (seen in
+        // use on 18.12.2026). Whoever changes the setting is at the computer, so
+        // the measured silence means nothing any more: it starts over. Here, not
+        // in the window, so the tray menu and anything else that changes it is
+        // covered by the same line.
+        if (_silenceLimit is double was && was != cfg.SilenceSeconds)
+        {
+            RestartAfterBlindSpell();
+            _log.Write($"The silence before locking changed from {was:F0} s to "
+                + $"{cfg.SilenceSeconds:F0} s - the silence is measured again from now.");
+        }
+        _silenceLimit = cfg.SilenceSeconds;
+
         double pause = _watch.PauseLeft;
         bool trusted = OnTrustedNetwork(cfg);
         double idle = Idle();

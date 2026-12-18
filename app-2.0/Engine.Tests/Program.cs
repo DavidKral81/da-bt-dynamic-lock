@@ -33,6 +33,7 @@ internal static class EngineChecks
             CheckHistoryStore(scratch);
             CheckQuitMarker(scratch);
             CheckFullScreenGuard(scratch);
+            CheckSilenceLimitChange(scratch);
             CheckCrashReport(scratch);
         }
         finally
@@ -859,6 +860,47 @@ internal static class EngineChecks
     /// proves the decision, and what breaks in practice is the wiring - a
     /// setting the loop never passes on, or a reading it never asks for.
     /// </summary>
+    /// <summary>
+    /// Shortening the silence before locking below the silence already measured
+    /// locked the screen that instant, with no countdown (seen in use on
+    /// 18.12.2026: 45 s cut down while the phone had been quiet for longer).
+    /// Whoever changes the setting is sitting at the computer, so the measured
+    /// silence says nothing any more - it starts over, as after sleep.
+    /// </summary>
+    static void CheckSilenceLimitChange(string scratch)
+    {
+        Console.WriteLine("\nChanging the silence before locking:");
+        var r = new Rig(scratch, "silence-change", dryRun: false);
+        r.Cfg.SilenceSeconds = 60;
+        r.Hear();
+        r.Tick();
+        r.RoomKeepsChattering = true;
+        for (int i = 0; i < 60; i++) r.Tick();      // 30 s of silence, limit 60
+        Check("no lock while under the old limit", 0, r.System.LocksAttempted);
+
+        r.Cfg.SilenceSeconds = 20;                  // now under what was measured
+        r.Tick();
+        Check("the first tick after shortening does NOT lock", 0, r.System.LocksAttempted);
+        Check("...because the silence starts over", true, r.Watch.Silence() < 1);
+        Check("...and the log says why", true,
+            r.LogText.Contains("The silence before locking changed from 60 s to 20 s"));
+
+        for (int i = 0; i < 44; i++) r.Tick();      // 22 s
+        Check("the countdown comes", true, r.View.CountdownShown > 0);
+        Check("...and then it locks", true, r.System.LocksAttempted > 0);
+
+        // Ticks without a change must not restart anything, or the phone that
+        // really left would never be locked out.
+        var still = new Rig(scratch, "silence-same", dryRun: false);
+        still.Hear();
+        still.Tick();
+        still.RoomKeepsChattering = true;
+        for (int i = 0; i < 50; i++) still.Tick();  // 25 s, limit 20
+        Check("an unchanged limit still locks", true, still.System.LocksAttempted > 0);
+        Check("...and logs no change", false,
+            still.LogText.Contains("The silence before locking changed"));
+    }
+
     static void CheckFullScreenGuard(string scratch)
     {
         Console.WriteLine("\nThe guard for something filling the screen:");

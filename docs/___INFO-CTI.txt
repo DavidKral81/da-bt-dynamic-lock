@@ -160,7 +160,10 @@ ZAMYKÁNÍ
     Zamykat, když se vzdálím s telefonem   hlavní vypínač
 
     Kdy zamknout
-        Ticho, po kterém se zamyká     12 s až 120 s (výchozí 45 s)
+        Ticho, po kterém se zamyká     12 s až 120 s (výchozí 45 s).
+                                       Po změně se ticho měří znovu od
+                                       nuly, takže kratší doba nezamkne
+                                       hned, ale s odpočtem jako vždy
         Dosah                          viz oddíl 6
         Nezamykat, když…               dvě pojistky pro případ, že telefon
                                        zmlkne, zatímco uživatel sedí u

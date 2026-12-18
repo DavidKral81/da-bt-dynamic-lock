@@ -164,7 +164,11 @@ LOCKING
     Lock when I walk away with my phone    the main switch
 
     When to lock
-        Silence before locking         12 s to 120 s (default 45 s)
+        Silence before locking         12 s to 120 s (default 45 s).
+                                       After a change the silence is
+                                       measured again from zero, so a
+                                       shorter time does not lock at
+                                       once but with the usual countdown
         Range                          see section 6
         Do not lock while…             two safeguards for when the
                                        phone goes quiet while somebody

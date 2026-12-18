@@ -11,6 +11,10 @@ there and nowhere else.
 
 ## Unreleased
 
+- **Shortening the silence before locking no longer locks at once.** Cut
+  below the silence already measured, the new time locked the screen that
+  instant, with no countdown. After any change of that time the silence is
+  now measured again from zero, and the log says so.
 - **The cards in the settings window are the same width on every page.**
   Each page used to size itself to its own content, so the cards came out a
   little wider or narrower at every switch of page. The width is now set in
