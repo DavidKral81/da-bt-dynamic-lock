@@ -879,6 +879,25 @@ internal static class EngineChecks
         Check("a film playing holds the lock off", 0, r.System.LocksAttempted);
         Check("...and the loop really asked", true, r.System.FullScreenAsked > 0);
 
+        // The log has to say WHICH guard holds the lock off, and when it
+        // started. On 18.12.2026 the computer stood open for eight minutes and
+        // the log only showed the end ("Watching resumed after 'idle_guard'");
+        // which of the two guards it was had to be pieced together from the
+        // settings file.
+        Check("the log says the full-screen guard holds the lock off, once", 1,
+            r.LogText.Split("Locking held off - something fills the screen").Length - 1);
+
+        var typing = new Rig(scratch, "typing-guard", dryRun: false);
+        typing.Cfg.IdleGuard = true;
+        typing.System.Idle = 2;
+        typing.Hear();
+        typing.Tick();
+        typing.RoomKeepsChattering = true;
+        for (int i = 0; i < 100; i++) typing.Tick();
+        Check("the typing guard holds the lock off too", 0, typing.System.LocksAttempted);
+        Check("...and the log names that guard instead", 1,
+            typing.LogText.Split("Locking held off - the mouse or keyboard is in use").Length - 1);
+
         // ⚠ THE FILM ENDS AND THE COUNTDOWN HAS TO START OVER. Found in
         // use on 26.09.2026: leaving full screen locked the screen THAT INSTANT,
         // with no countdown, because the silence had gone on piling up for the

@@ -175,7 +175,10 @@ LOCKING
           An application or a video is running full screen
                                        the second covers what the first
                                        cannot: nobody touches a key for
-                                       two hours while a film plays
+                                       two hours while a film plays.
+                                       A maximised window does not count
+                                       as full screen, not even on a
+                                       monitor without a taskbar
 
                                        Once a safeguard stops applying
                                        (the film ends, the hands stop

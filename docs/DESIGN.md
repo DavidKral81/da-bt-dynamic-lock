@@ -184,7 +184,12 @@ machine and one name for everybody let users overwrite each other's.
 safeguard says nothing during a film, which plays for hours without a
 keystroke, so a second one asks Windows whether an application is presenting
 full screen (the same question Windows answers for its own notifications),
-and falls back to comparing the foreground window with its monitor. Either
+and falls back to comparing the foreground window with its monitor. An
+ordinary window, maximised or not, keeps its resizable frame and never counts:
+on a monitor without a task bar a maximised window covers the whole monitor,
+and before this was checked an editor left there kept the computer open with
+nobody at the desk. A browser gone full screen from a maximised window still
+reports itself as maximised, so the frame is the test, not that flag. Either
 safeguard is enough to hold the lock off; both are off by default, since
 anyone at the desk can use them to postpone locking. When one stops applying,
 the silence is measured from zero again — otherwise the end of a film would

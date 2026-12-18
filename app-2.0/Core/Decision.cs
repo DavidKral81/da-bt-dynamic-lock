@@ -146,8 +146,7 @@ public static class DecisionMaker
         // watching this" - which is the case typing cannot cover, because a film
         // runs for two hours without a single keystroke. Either one is enough to
         // hold the lock off; they are not two halves of one condition.
-        bool idleGuard = (cfg.IdleGuard && idle < cfg.IdleGuardSeconds)
-            || (cfg.FullScreenGuard && fullScreen);
+        bool idleGuard = TypingGuardHolds(cfg, idle) || FullScreenGuardHolds(cfg, fullScreen);
 
         if (silence.Value >= limit)
         {
@@ -166,4 +165,12 @@ public static class DecisionMaker
 
         return new Decision(LockAction.None, "at_desk", remaining, "st_at_desk");
     }
+
+    /// <summary>The mouse or keyboard was used a moment ago.</summary>
+    public static bool TypingGuardHolds(WatchSettings cfg, double idle) =>
+        cfg.IdleGuard && idle < cfg.IdleGuardSeconds;
+
+    /// <summary>Something fills the screen - a video, a presentation, a game.</summary>
+    public static bool FullScreenGuardHolds(WatchSettings cfg, bool fullScreen) =>
+        cfg.FullScreenGuard && fullScreen;
 }

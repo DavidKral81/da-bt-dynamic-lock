@@ -228,6 +228,14 @@ public sealed class Watcher
             decision = DecisionMaker.Decide(cfg.ForWatching(), _watch.Silence(),
                 _watch.Armed, pause, idle, locked, trusted, fullScreen);
         }
+        // Say when a guard starts holding the lock off, and which one. Without
+        // it the log showed only the end ("Watching resumed after
+        // 'idle_guard'"), and on 18.12.2026 which guard had kept a computer
+        // open for eight minutes had to be pieced together from the settings.
+        if (decision.Reason == "idle_guard" && _notWatching != "idle_guard")
+            _log.Write($"Locking held off - {GuardText(cfg, idle, fullScreen)} "
+                + $"(silence {_watch.Silence() ?? 0:F0} s).");
+
         _notWatching = DecisionMaker.NotWatching.Contains(decision.Reason)
             ? decision.Reason : null;
 
@@ -290,6 +298,23 @@ public sealed class Watcher
             _previousAction = again.Action;
         }
         return again;
+    }
+
+    /// <summary>
+    /// Which guard holds the lock off, for the log. Asks the same two questions
+    /// Decide() asks, from the same place, so the two cannot disagree.
+    /// </summary>
+    private static string GuardText(Settings cfg, double idle, bool fullScreen)
+    {
+        var watch = cfg.ForWatching();
+        bool typing = DecisionMaker.TypingGuardHolds(watch, idle);
+        bool screen = DecisionMaker.FullScreenGuardHolds(watch, fullScreen);
+        return (typing, screen) switch
+        {
+            (true, true) => "the mouse or keyboard is in use and something fills the screen",
+            (true, false) => "the mouse or keyboard is in use",
+            _ => "something fills the screen",
+        };
     }
 
     private bool HeldOffByDeafRadio()

@@ -170,7 +170,10 @@ ZAMYKÁNÍ
           Nějaká aplikace nebo video běží na full screen
                                        druhá pojistka řeší to, co první
                                        nepokryje: u filmu se dvě hodiny
-                                       nikdo klávesnice nedotkne
+                                       nikdo klávesnice nedotkne.
+                                       Maximalizované okno se za full
+                                       screen nepočítá, ani na monitoru
+                                       bez hlavního panelu
 
                                        Jakmile pojistka přestane platit
                                        (film skončí, ruce se přestanou

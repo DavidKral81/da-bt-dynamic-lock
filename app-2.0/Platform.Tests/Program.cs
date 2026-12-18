@@ -289,6 +289,28 @@ internal static class PlatformChecks
             Console.WriteLine($"        ({reading.Problem})");
         Console.WriteLine($"        (right now it says: "
             + $"{(reading.Value ? "yes, something is full screen" : "no")})");
+
+        // Shapes of real windows, measured on 18.12.2026 (125 % / 150 %, so the
+        // numbers are scaled). ⚠ The first one held the lock off for eight
+        // minutes with nobody at the desk: the portrait monitor has no task bar,
+        // so its work area IS the whole monitor and a maximised window covered
+        // it. A browser that goes full screen from a maximised window stays
+        // "maximised" to Windows (IsZoomed), so that cannot tell them apart -
+        // the resizable frame can: every maximised window measured kept it
+        // (VS Code, Edge, Firefox, Word, ChatGPT), and the full-screen Edge and
+        // Firefox had none.
+        Check("a maximised editor on a monitor without a task bar is not full screen",
+            false, FullScreenApp.CountsAsFullScreen(new(
+                -871, -257, -136, 1038, -864, -250, -144, 1030, ResizableFrame: true)));
+        Check("a maximised window above the task bar is not either",
+            false, FullScreenApp.CountsAsFullScreen(new(
+                -7, -7, 1543, 934, 0, 0, 1536, 960, ResizableFrame: true)));
+        Check("a browser gone full screen from a maximised window is",
+            true, FullScreenApp.CountsAsFullScreen(new(
+                0, 0, 1536, 960, 0, 0, 1536, 960, ResizableFrame: false)));
+        Check("a frameless window smaller than its monitor is not",
+            false, FullScreenApp.CountsAsFullScreen(new(
+                506, 77, 1030, 441, 0, 0, 1536, 960, ResizableFrame: false)));
     }
 
     // ------------------------------------------------------------ crashes

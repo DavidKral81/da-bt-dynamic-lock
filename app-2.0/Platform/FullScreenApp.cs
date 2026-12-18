@@ -81,14 +81,50 @@ public static class FullScreenApp
         if (monitor == 0 || !GetMonitorInfoW(monitor, ref info))
             return false;
 
+        bool resizableFrame = (GetWindowLongW(window, GwlStyle) & WsThickFrame) != 0;
+        return CountsAsFullScreen(new WindowShape(
+            rect.Left, rect.Top, rect.Right, rect.Bottom,
+            info.rcMonitor.Left, info.rcMonitor.Top, info.rcMonitor.Right, info.rcMonitor.Bottom,
+            resizableFrame));
+    }
+
+    /// <summary>What the check needs to know about the window in front.</summary>
+    public readonly record struct WindowShape(
+        int Left, int Top, int Right, int Bottom,
+        int MonitorLeft, int MonitorTop, int MonitorRight, int MonitorBottom,
+        bool ResizableFrame);
+
+    /// <summary>
+    /// The decision itself, without asking Windows, so it can be tested over
+    /// the shapes of windows measured on a real machine.
+    /// </summary>
+    public static bool CountsAsFullScreen(WindowShape w)
+    {
+        // ⚠ An ordinary window keeps its resizable frame, maximised or not.
+        // Comparing with the monitor alone was not enough (18.12.2026): a
+        // monitor without a task bar has a work area as big as the monitor, so
+        // a maximised editor there covered it and held the lock off with nobody
+        // at the desk. Measured the same day: every maximised window kept the
+        // frame; Edge and Firefox in full screen had none. Edge gone full screen
+        // from a maximised window still reports "maximised", so that flag
+        // would not do.
+        if (w.ResizableFrame)
+            return false;
+
         // The MONITOR rectangle, not the work area: a window that merely fills
         // the space above the task bar is an ordinary maximised window, and a
         // maximised text editor is not something anybody is watching.
-        return rect.Left <= info.rcMonitor.Left
-            && rect.Top <= info.rcMonitor.Top
-            && rect.Right >= info.rcMonitor.Right
-            && rect.Bottom >= info.rcMonitor.Bottom;
+        return w.Left <= w.MonitorLeft
+            && w.Top <= w.MonitorTop
+            && w.Right >= w.MonitorRight
+            && w.Bottom >= w.MonitorBottom;
     }
+
+    private const int GwlStyle = -16;
+    private const int WsThickFrame = 0x00040000;
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLongW(nint hWnd, int index);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect

@@ -20,6 +20,13 @@ there and nowhere else.
   Its height was taken from the content measured before the window was on
   screen, which came out 1 DIP less than the content laid out there. The
   window now grows to the laid-out height whenever that is taller.
+- **A maximised window no longer counts as "running full screen".** On a
+  monitor without a task bar a maximised window covers the whole monitor,
+  and the full-screen safeguard held the lock off with nobody at the desk.
+  Only a window without a resizable frame counts now - a video, a game or a
+  browser switched to full screen.
+- **The log says when a safeguard starts holding the lock off, and which.**
+  Until now only its end was written down.
 
 ## 2.0.2 — 30 Nov 2026
 
