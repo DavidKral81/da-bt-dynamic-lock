@@ -161,7 +161,7 @@ public sealed partial class SettingsWindow : Window
     private void RememberSize()
     {
         // ⚠ Never from a run with nobody at the keyboard. The picture run
-        // opens and closes this window a dozen times, and on 20.09.2026 it
+        // opens and closes this window a dozen times, and once it
         // saved "maximised" - so the NEXT picture run opened maximised and
         // PrintWindow drew all nine screenshots black. A size is only a size
         // the user chose when a user was there to choose it.

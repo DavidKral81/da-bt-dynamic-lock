@@ -286,7 +286,7 @@ public sealed class PhoneWatch
     /// frozen machine): nothing was measured in that time, so the silence that
     /// piled up says nothing about where the device was. Locking on it means
     /// locking the instant the lid opens with the phone lying right there -
-    /// measured 20.08.2026, an 11.5 minute sleep produced "Locking (silence 0 s)".
+    /// measured: an 11.5 minute sleep produced "Locking (silence 0 s)".
     ///
     /// Guarding must NOT stop, though, so this is emphatically not
     /// <see cref="TargetChanged"/>: the device stays known and only the clock

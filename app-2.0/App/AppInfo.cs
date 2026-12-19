@@ -36,7 +36,7 @@ public static class AppInfo
     ///
     /// ⚠ NOT AppContext.BaseDirectory. In a single-file publish - which is how
     /// 2.0 ships - that points at the temporary folder the program unpacks
-    /// itself into: measured 13.09.2026 as
+    /// itself into: measured as
     /// %TEMP%\.net\DaBtDynamicLock\&lt;random&gt;. Writing there scatters files
     /// somewhere nobody would look, and registering it as a logon task's
     /// working directory names a folder that will not exist next time.

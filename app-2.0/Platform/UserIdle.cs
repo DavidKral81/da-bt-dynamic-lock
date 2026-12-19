@@ -6,7 +6,7 @@ namespace DaBtDynamicLock.Platform;
 /// How long nobody has touched the keyboard or the mouse.
 ///
 /// Used by the guard that refuses to lock while somebody is clearly working.
-/// .NET has nothing for this - checked 13.09.2026 - so the P/Invoke stays.
+/// .NET has nothing for this - checked - so the P/Invoke stays.
 /// </summary>
 public static class UserIdle
 {

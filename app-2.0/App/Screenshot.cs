@@ -94,7 +94,7 @@ internal static class Screenshot
     /// <summary>
     /// SHA-256 of the inside of the window only, without the frame and title
     /// bar. The title bar is drawn by Windows and changes with whether the
-    /// window happened to be the active one - measured 16.09.2026, it alone
+    /// window happened to be the active one - measured: it alone
     /// made pictures of an unchanged build differ. What the app draws is what
     /// is compared, so an unchanged fingerprint means an unchanged picture.
     /// </summary>

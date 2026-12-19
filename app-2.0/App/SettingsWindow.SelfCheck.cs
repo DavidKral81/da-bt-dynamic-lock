@@ -335,8 +335,8 @@ public sealed partial class SettingsWindow
         // and the picture run share one settings file, and Placement() reads
         // the size from it - so a size left behind here would come out in every
         // screenshot and change every fingerprint, and "look only at the
-        // pictures that changed" would stop meaning anything (found in review,
-        // 20.09.2026). Cleared rather than restored: nothing about this run
+        // pictures that changed" would stop meaning anything (found in
+        // review). Cleared rather than restored: nothing about this run
         // represents a size the user chose.
         var cfg = _host.Settings;
         cfg.WindowWidth = 0;

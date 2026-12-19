@@ -16,7 +16,7 @@ public enum DeafRadioVerdict
 ///
 /// From outside the two look identical: the device stops being heard and the
 /// screen locks. What separates them is everything ELSE the radio hears - a
-/// deaf scanner hears nothing from anyone. Measured 29.08.2026: a lock landed
+/// deaf scanner hears nothing from anyone. Measured: a lock landed
 /// with the phone on the desk while the radio heard 3 advertisements from 1
 /// device, where the honest locks that night had 29-37 from 4-5.
 ///

@@ -19,7 +19,7 @@ namespace DaBtDynamicLock.Engine;
 /// Windows session, as Windows reports it. That moment survives sleep, locking
 /// and unlocking, and is a different one after any new sign-in.
 ///
-/// ⚠ NOT the uptime, which is what this used until review on 26.09.2026. Uptime
+/// ⚠ NOT the uptime, which is what this used until a review. Uptime
 /// does not start again after signing out, nor after "Shut down" with fast
 /// startup (the Windows default) - so a note written in the evening still held
 /// the next morning, the app did not start at sign-in, and nothing said so. An

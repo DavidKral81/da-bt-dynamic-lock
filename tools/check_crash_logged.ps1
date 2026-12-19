@@ -16,7 +16,7 @@ and before handing out an installer.
 Who sees what: a second tray icon three times for a few seconds. Only dry-run
 copies run, never the installed app. Windows keeps its own record of the crash
 (Application log, WER report in C:\ProgramData\Microsoft\Windows\WER) - allowed
-for this test on 24.11.2026.
+for this test.
 
 Exit code: 0 = the crash is logged once, 1 = it is not (or twice), 2 = could not
 run the test.

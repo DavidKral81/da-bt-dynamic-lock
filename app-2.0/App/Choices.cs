@@ -16,7 +16,7 @@ internal static class Choices
 
     /// <summary>
     /// dBm below which a phone counts as gone. Measured, not invented: a phone
-    /// in a pocket reads about -80 dBm with the radio busy (14.-15.08.2026).
+    /// in a pocket reads about -80 dBm with the radio busy.
     /// </summary>
     public static readonly double[] Range =
         { -100, -95, -90, -85, -80, -75, -70, -65, -60 };

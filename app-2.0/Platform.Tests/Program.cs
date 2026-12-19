@@ -99,7 +99,7 @@ internal static class PlatformChecks
             xml.Contains($"<Command>{target.Program}</Command>"));
 
         // Restarting after a crash is NOT what RestartOnFailure does - measured
-        // 19.09.2026, after the app died and was never put back: Task Scheduler
+        // after the app died and was never put back: Task Scheduler
         // recorded the failing exit code (0xC00001AD) and still did nothing,
         // because that setting covers a task that cannot be STARTED. A repeat
         // is what actually brings a crashed app back.
@@ -112,7 +112,7 @@ internal static class PlatformChecks
             xml.Contains("<Duration>"));
 
         // ⚠ WHERE the repeat hangs matters more than that it exists. Measured
-        // 26.09.2026: a repeat on the logon trigger only starts when that
+        // directly: a repeat on the logon trigger only starts when that
         // trigger fires, at the next logon - and the task is registered AFTER
         // logon, by the installer or the switch. So after every install there
         // was no repeat until the user signed in again: the app was killed and
@@ -215,7 +215,7 @@ internal static class PlatformChecks
         // is then RIGHT and the test has nothing to compare it against - it
         // can only tell a working reading from a broken one while somebody is
         // looking at the screen. Reported as a failure (as it was until
-        // 20.09.2026, when a run with the machine locked did exactly this), it
+        // a run with the machine locked did exactly this), it
         // reads like a regression in the very layer being checked, and this
         // project has already lost an hour to that once.
         if (locked.Ok && locked.Value)
@@ -322,7 +322,7 @@ internal static class PlatformChecks
 
         // Shapes of real windows, measured (125 % / 150 %, so the numbers are
         // scaled). ⚠ The first one held the lock off with nobody at the desk:
-        // the portrait monitor has no task bar,
+        // that monitor had no task bar,
         // so its work area IS the whole monitor and a maximised window covered
         // it. A browser that goes full screen from a maximised window stays
         // "maximised" to Windows (IsZoomed), so that cannot tell them apart -
@@ -380,7 +380,7 @@ internal static class PlatformChecks
         Check("a name that is not a plain file name is refused", false,
             CrashRecords.Since(DateTime.UtcNow, "x' or '1'='1").Ok);
 
-        // A record as Windows wrote it on 24.11.2026 (the user's SID and the
+        // A record as Windows wrote it (the user's SID and the
         // computer's name left out): the fields come from the data, not from
         // the message, which is in the language of Windows.
         const string xml = "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>"
@@ -454,7 +454,7 @@ internal static class PlatformChecks
     /// <summary>
     /// The connected network's name the managed way. Only ever used here, as
     /// the second opinion above: WinRT has no BSSID, so the app itself cannot
-    /// be built on it (measured 13.09.2026 - GetConnectedSsid is the whole of
+    /// be built on it (measured - GetConnectedSsid is the whole of
     /// WlanConnectionProfileDetails).
     /// </summary>
     static string? SsidThroughWinRt()
@@ -487,7 +487,7 @@ internal static class PlatformChecks
             + string.Join(", ", screens.Value.Select(m => $"{m.Width}x{m.Height}")) + ")");
 
         // Ordering cannot be checked on one monitor: the only entry is first
-        // whatever the sort does. Measured 13.09.2026 - reversing the sort left
+        // whatever the sort does. Measured - reversing the sort left
         // the run green, so saying SKIP here is the honest answer. A check that
         // cannot fail looks exactly like one that works.
         if (screens.Value.Count < 2)

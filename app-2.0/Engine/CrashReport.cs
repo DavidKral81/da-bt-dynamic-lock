@@ -8,7 +8,7 @@ namespace DaBtDynamicLock.Engine;
 ///
 /// A crash inside WinUI - an exception in a DispatcherQueue callback, or a
 /// native failure inside Microsoft.UI.Xaml.dll - ends the process before any
-/// .NET handler runs, so the log stops mid-sentence. Measured 24.11.2026 on the
+/// .NET handler runs, so the log stops mid-sentence. Measured on the
 /// crash after a click on the tray icon: not one line. Windows writes such a
 /// crash to its Application log (Application Error 1000), so the next start
 /// asks for it and writes it down where a bug report will carry it.
@@ -24,7 +24,7 @@ public static class CrashReport
 {
     /// <summary>
     /// How far back Windows is asked. Two weeks: the log (2 MB plus one
-    /// rotated file) covered about eight weeks on 24.11.2026, so a crash in
+    /// rotated file) covered about eight weeks when measured, so a crash in
     /// this window that was told is still in the log to be recognised.
     /// </summary>
     public static readonly TimeSpan LookBack = TimeSpan.FromDays(14);

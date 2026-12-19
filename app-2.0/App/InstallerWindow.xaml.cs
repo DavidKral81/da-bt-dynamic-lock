@@ -145,7 +145,7 @@ public sealed partial class InstallerWindow : Window
 
     /// <summary>
     /// Grows the window when the content, as actually laid out, is taller than
-    /// what FitToContent measured. Measured 30.11.2026 at 150 %: the first
+    /// what FitToContent measured. Measured at 150 %: the first
     /// screen measured 397 DIP but was laid out at 398, so the window was a
     /// pixel short and the bottom was cut off - measuring again after showing
     /// gave 397 again, so only the laid-out height can be trusted. Called on

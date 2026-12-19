@@ -104,7 +104,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
         // The settings and the log come FIRST, before the check for a second
         // copy. That order is deliberate: the check used to run first, so a
         // second copy left no trace at all - no window, no message, not one
-        // line in the log. Reported 13.09.2026 as "it just would not start
+        // line in the log. It was reported as "it just would not start
         // again", and there was nothing to look at.
         var (settings, problem) = Settings.Load(_options.SettingsPath);
         _settings = settings;
@@ -130,11 +130,11 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
 
         // A crash AFTER start-up used to leave not one line: the try around
         // Start() covers only the start, and WinUI ends the process with a
-        // stowed-exception code (measured 24.11.2026 on a click on the tray
+        // stowed-exception code (measured on a crash after a click on the tray
         // icon). Written down, never marked handled - the app still goes down,
         // but the log says why.
         //
-        // ⚠ Measured 24.11.2026, so nobody counts on more: the background-thread
+        // ⚠ Measured, so nobody counts on more: the background-thread
         // handler DOES write (exception thrown on a new thread). Neither handler
         // sees an exception thrown inside a DispatcherQueue callback, nor the
         // native failure inside Microsoft.UI.Xaml.dll that started all this -
@@ -204,7 +204,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
                     Native.MB_OK | Native.MB_ICONINFORMATION | Native.MB_SETFOREGROUND);
             Exit();
             // Application.Exit() ends the message loop but leaves the process
-            // running - measured here on 13.09.2026. A copy that stays alive
+            // running - measured. A copy that stays alive
             // would hold the very mutex it just complained about.
             Environment.Exit(0);
             return;
@@ -277,7 +277,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
         // A run that draws made-up data starts from an EMPTY chart: loading the
         // stored one mixed real gaps and real readings into the pictures, so two
         // runs an hour apart produced different charts and the picture could not
-        // be compared with the last one. Measured on 13.09.2026 - the Czech
+        // be compared with the last one. Measured - the Czech
         // picture said 805 signals, the English one 408.
         if (!MadeUpData)
         {
@@ -329,7 +329,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
         //
         // Said outright rather than left to a hidden window. The flyout panel
         // used to be built up front "to keep the message loop alive"; measured
-        // 17.09.2026, a run with no window at all and without this line lived
+        // that a run with no window at all and without this line lived
         // its full 20 s too, so that was never what kept it going. The line is
         // for the case that was not measured: a window that really closes.
         DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
@@ -423,7 +423,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
     private DispatcherQueueTimer? _crashTimer;
 
     /// <summary>
-    /// --crash-after: crash the way the app crashed on 24.11.2026 - an exception
+    /// --crash-after: crash the way the app once crashed - an exception
     /// inside a DispatcherQueue callback, which no .NET handler sees and which
     /// ends the process with 0xC000027B. Only in a dry run (Options sees to
     /// that); tools\check_crash_logged.ps1 uses it to check that the next start
@@ -544,7 +544,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
         var prints = new SortedDictionary<string, string>(StringComparer.Ordinal);
         try
         {
-            // ⚠ NOT WITH THE SCREEN LOCKED. Measured 20.09.2026: a WinUI 3
+            // ⚠ NOT WITH THE SCREEN LOCKED. Measured: a WinUI 3
             // window draws nothing while the session is locked, so PrintWindow
             // captures the title bar and a black rectangle - for every window,
             // the installer's included. The run still finished with exit 0 and
@@ -631,7 +631,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
                         // Longer for the first page of a freshly opened window:
                         // the selection highlight is still fading in after
                         // 400 ms, and two runs of the same build then differed
-                        // in that one picture (measured 16.09.2026).
+                        // in that one picture (measured).
                         await Task.Delay(page == 0 ? 1200 : 400);
                         if (_settingsWindow.SettingsPageWidth is double pageWidth)
                             pageWidths.Add((_settingsWindow.PageName, pageWidth));
@@ -800,7 +800,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
                 : "  FAIL  the notification would be sent with nothing to display");
             // The notices below are real ones on a real screen - the run's own
             // "the settings could not be saved" looked exactly like a fault in
-            // the installed app (28.10.2026). So the title says it is a test.
+            // the installed app. So the title says it is a test.
             string testTitle = $"{AppInfo.Name} - test";
             lines.Add(carried?.szInfoTitle == testTitle
                 ? $"  OK    a check run's notifications are titled \"{testTitle}\""
@@ -861,7 +861,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
                 : $"  FAIL  the single-instance lock is machine-wide ({_options.MutexName})");
 
             // The tray icon losing its place in the notification area is what
-            // killed the app on 18.09.2026, so it is staged here rather than
+            // once killed the app, so it is staged here rather than
             // waited for. Its own file says how.
             lines.AddRange(TrayIcon.SelfCheck());
 
@@ -918,7 +918,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
     /// <summary>
     /// Stops time for the picture run. Everything drawn from the clock - the
     /// silence, the chart's time axis, how long ago a reading was - otherwise
-    /// comes out different in every run: measured 16.09.2026, two runs of the
+    /// comes out different in every run: measured, two runs of the
     /// same build a minute apart differed in 16 of 26 pictures. A picture that
     /// changes when nothing changed cannot tell anybody what did.
     ///
@@ -973,7 +973,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
         Exit();
 
         // Application.Exit() ends the message loop but does NOT end the
-        // process here - measured 13.09.2026, a screenshot run wrote "Stopped."
+        // process here - measured: a screenshot run wrote "Stopped."
         // and then sat there until it was killed. For a batch run that is a
         // hang, and a hang is what leaves windows on somebody's screen, so the
         // process is ended outright. An interactive session never reaches this.
@@ -1094,7 +1094,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
                 // The icon is how the app is reached at all, so this must not
                 // pass unnoticed - but it must not stop the watching either.
                 //
-                // ⚠ SAID ONCE, not on every attempt. Measured 19.09.2026: with
+                // ⚠ SAID ONCE, not on every attempt. Measured: with
                 // the screen locked Windows refuses to update a tray icon at
                 // all, and the app kept saying so twice a minute - 37 identical
                 // lines in five minutes, and a night would have rotated the log
@@ -1279,7 +1279,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
         // A picture is shared far more easily than a log, and the real network
         // name and router address have no business being in one. The log keeps
         // them out for the same reason; a preview that drew the real network
-        // was found in review on 12.09.2026, so this one does not.
+        // was found in review, so this one does not.
         if (MadeUpData)
             return SampleNetwork;
 
@@ -1358,7 +1358,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
         // the band and the readings: a picture that draws signal THROUGH the
         // band says the app measured while it was not running, which is exactly
         // what the band is there to deny. It looked like a drawing fault in the
-        // 13.09.2026 pictures and was made-up data contradicting itself.
+        // pictures and was made-up data contradicting itself.
         const double downFrom = 400, downTo = 300;
 
         for (double back = 900; back > 0; back -= 2)
@@ -1390,7 +1390,7 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
 
     /// <summary>
     /// Made-up devices for the pictures. Names a maker would broadcast, not
-    /// anybody's - the review on 12.09.2026 caught the preview drawing the real
+    /// anybody's - a review caught the preview drawing the real
     /// network, and a device name gives away just as much.
     /// </summary>
     private static readonly NearbyDevice[] SampleDevices =

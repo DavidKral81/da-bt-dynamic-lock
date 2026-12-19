@@ -5,7 +5,7 @@ Run it BEFORE EVERY RELEASE, together with the tests:
 
     py tools\\check_docs.py
 
-Why it exists: on 18.08.2026 a release went out whose manuals told the user
+Why it exists: a release once went out whose manuals told the user
 to run  instalace\\DaBTDynamicLock-setup.exe  and to copy
 telefon\\DaBTDynamicLock.apk  - neither path had existed since the folders
 were renamed. The very first two steps of the quick start were impossible to

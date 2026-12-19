@@ -8,7 +8,7 @@ public sealed record ScannerSettings
 {
     /// <summary>
     /// How long one scanning session lasts before it is restarted. Measured
-    /// 15.08.2026: a freshly started scanner's longest gap was 8.9 s, whereas
+    /// directly: a freshly started scanner's longest gap was 8.9 s, whereas
     /// after hours of running gaps of 30-200 s showed up at the same signal
     /// strength. A long-running scanner on Windows goes progressively deaf, and
     /// a restart costs about half a second.
@@ -100,7 +100,7 @@ public sealed class BleScanner
                     // Passive is enough and costs less: the watched device
                     // advertises as a non-connectable beacon and puts its name
                     // in the advertisement itself, so there is no scan response
-                    // to ask for. Measured 13.09.2026 over 10 s - passive heard
+                    // to ask for. Measured over 10 s - passive heard
                     // 60 advertisements from the phone, active 35.
                     ScanningMode = BluetoothLEScanningMode.Passive,
                 };
@@ -129,7 +129,7 @@ public sealed class BleScanner
             {
                 // The scanner MUST be stopped even after an exception. Left
                 // running without an owner it keeps consuming advertisements,
-                // and repeated attempts pile them up: on 15.08.2026 that made
+                // and repeated attempts pile them up: once that made
                 // one phone report a hundred times over, 450 000 samples, and
                 // froze the chart.
                 if (watcher is not null)
@@ -173,7 +173,7 @@ public sealed class BleScanner
 
             // A restart cannot conjure up a signal. When the device is simply
             // gone the condition below stays true, so without a brake the
-            // scanner would restart every second for ever - on 15.08.2026 that
+            // scanner would restart every second for ever - once that
             // produced 47 000 restarts overnight and as many log lines. Hence
             // the doubling, capped at ten minutes.
             double wait = Math.Min(_cfg.WatchdogSeconds * Math.Pow(2, Math.Min(futile, 4)), 600);

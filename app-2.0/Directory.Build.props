@@ -18,7 +18,7 @@
        The self-contained publish for the installer builds into bin\Release as
        well, and leaves a .NET runtime there (hostfxr, hostpolicy, coreclr).
        From then on the plain build's executable looks for .NET beside itself,
-       finds nothing and asks the user to install .NET - measured 16.09.2026,
+       finds nothing and asks the user to install .NET - measured,
        and "dotnet clean" does not take those files away. Kept apart, the
        debugging build stays runnable whatever was published before it.
 

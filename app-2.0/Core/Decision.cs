@@ -68,12 +68,12 @@ public static class DecisionMaker
     /// Reasons under which the lock is being held off. Coming back from any of
     /// them has to restart the silence measurement - otherwise the first tick
     /// after the return finds silence long past the threshold and locks
-    /// instantly, with no countdown. Found in use on 11.09.2026 after
+    /// instantly, with no countdown. Found in use after
     /// unticking a network; unpausing and switching the app back on had the
     /// very same cause.
     ///
     /// ⚠ "idle_guard" BELONGS HERE, and leaving it out was the same fault a
-    /// second time (reported 26.09.2026): leaving a full-screen film locked the
+    /// second time: leaving a full-screen film locked the
     /// screen that instant, because the silence had been piling up for the
     /// whole film. Whether the phone was really silent is beside the point -
     /// what matters is that the person got no countdown and no chance. The
@@ -114,7 +114,7 @@ public static class DecisionMaker
 
         // Nothing below applies behind the lock screen: the countdown box would
         // be drawn behind it and locking would lock what is already locked.
-        // Measured 19.-22.08.2026 - 41 of 68 "locks" in the log were exactly that.
+        // Measured over four days of the log - 41 of 68 "locks" were exactly that.
         if (screenLocked)
             return new Decision(LockAction.Stop, "screen_locked", 0, "st_screen_locked");
 

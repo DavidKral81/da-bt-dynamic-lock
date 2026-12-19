@@ -178,7 +178,7 @@ public sealed record Settings
     ///
     /// Replacing a file needs it free of other handles that do not share
     /// deletion, and an antivirus scan or a sync client opens a freshly written
-    /// file for a moment - measured 26.09.2026 in a folder mirrored to the
+    /// file for a moment - measured in a folder mirrored to the
     /// cloud: "access denied", one switch not saved. The stand-in can be held
     /// the same way. Up to about two seconds of retries; the last failure is
     /// what gets reported.

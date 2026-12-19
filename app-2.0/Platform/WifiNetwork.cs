@@ -23,7 +23,7 @@ public sealed record WifiConnection(string Ssid, string Bssid);
 /// language change is worse than none.
 ///
 /// And NOT through WinRT either, which was the obvious thing to try: measured
-/// 13.09.2026, Windows.Networking.Connectivity gives the SSID and nothing else.
+/// it: Windows.Networking.Connectivity gives the SSID and nothing else.
 /// The whole of WlanConnectionProfileDetails is GetConnectedSsid - no BSSID at
 /// any version. So this P/Invoke stays.
 /// </summary>
@@ -97,7 +97,7 @@ public static class WifiNetwork
 
             // Exactly, not "at least". A structure declared four bytes short
             // still fits inside what Windows returns, so "at least" lets a
-            // shifted layout through - measured 13.09.2026 by dropping
+            // shifted layout through - measured by dropping
             // dot11BssType: every check downstream still passed and the BSSID
             // was quietly read from the wrong offset. A size that does not
             // match is the only cheap proof that the fields line up.

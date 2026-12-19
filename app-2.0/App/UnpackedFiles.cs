@@ -9,7 +9,7 @@ namespace DaBtDynamicLock.App;
 /// Sense, Disk Cleanup - may delete anything there that no process holds. The
 /// app runs for weeks, and most of those files (the compiled XAML, the resource
 /// indexes, libraries loaded only when a window opens) are not held until they
-/// are needed. Measured 24.11.2026: after that, the next click on the tray icon
+/// are needed. Measured: after that, the next click on the tray icon
 /// killed the app inside Microsoft.UI.Xaml.dll (0xC000027B, file not found),
 /// with nothing in the log. A fresh start unpacks the missing files again, so
 /// only the deletion DURING a run does harm.

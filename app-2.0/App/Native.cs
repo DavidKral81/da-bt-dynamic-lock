@@ -220,7 +220,7 @@ internal static class Native
     /// <summary>
     /// How many USER or GDI objects this process is holding. Windows allows
     /// 10 000 of each per process and then hands out nothing more - which is
-    /// exactly how 2.0 died on 18.09.2026, one leaked icon at a time.
+    /// exactly how 2.0 once died, one leaked icon at a time.
     ///
     /// Used by the self-check to measure that leak instead of reasoning about
     /// it: a count that keeps climbing is the failure, whatever the cause.

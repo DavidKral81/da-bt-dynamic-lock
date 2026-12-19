@@ -176,7 +176,7 @@ public sealed class Watcher
             // The loop stood still - the machine slept. Nothing was measured in
             // the meantime, so the silence that piled up says nothing about
             // where the device is; deciding on it would lock the screen the
-            // instant the lid opens. Measured 20.08.2026: an 11.5 minute sleep
+            // instant the lid opens. Measured: an 11.5 minute sleep
             // produced "Locking (silence 0 s)".
             _log.Write($"The loop stood still for {gap:F0} s (sleep?) "
                 + "- the silence is measured again from now.");
@@ -231,7 +231,7 @@ public sealed class Watcher
         // pause ran out, or the machine left a network without locking (or that
         // network was unticked). The silence kept counting meanwhile, so
         // deciding on it would lock at once and skip the countdown. Found in use
-        // on 11.09.2026 after unticking a network; the other two had the
+        // after unticking a network; the other two had the
         // very same cause.
         //
         // A locked screen is NOT such a return. Decide() weighs screen_locked
@@ -309,7 +309,7 @@ public sealed class Watcher
 
     /// <summary>
     /// Asks again with fresh numbers. Between the first decision and this point
-    /// sit a possible Windows notification and the menu rebuild; on 20.08.2026
+    /// sit a possible Windows notification and the menu rebuild; once
     /// that took about six seconds and the phone was back before the screen
     /// locked. The log then read "Locking (silence 0 s)" - a lock nobody
     /// deserved.
@@ -448,8 +448,8 @@ public sealed class Watcher
         _previousAction = null;
         // Cleared quietly. The clock has just been set back to zero, so the
         // warning below would otherwise announce "Phone is advertising again"
-        // about a phone that has said nothing at all - seen in the log on
-        // 20.08.2026 16:08:03. The log is what these faults get diagnosed from;
+        // about a phone that has said nothing at all - seen in the
+        // log. The log is what these faults get diagnosed from;
         // it must not invent good news.
         _alerted = false;
     }

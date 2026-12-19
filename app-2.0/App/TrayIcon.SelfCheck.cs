@@ -6,9 +6,9 @@ namespace DaBtDynamicLock.App;
 
 /// <summary>
 /// What the tray icon does when the shell throws it away - the failure that
-/// killed 2.0 on 18.09.2026.
+/// once killed 2.0.
 ///
-/// The log of that day tells the whole story: Shell_NotifyIconW(MODIFY) began
+/// The log of that crash tells the whole story: Shell_NotifyIconW(MODIFY) began
 /// to fail at 12:16:50, failed 3305 times, and at 15:01:42 the icon could not
 /// even be BUILT any more (CreateIconIndirect failed: 0) because every failed
 /// update had left one icon behind. Eight minutes later the app tried to open
@@ -40,7 +40,7 @@ internal sealed partial class TrayIcon
             tray = new TrayIcon(AppInfo.Name + ".SelfCheckTrayWindow");
 
             // ⚠ With the screen LOCKED, Windows refuses to put an icon in the
-            // tray at all - measured 19.09.2026, when this check failed while
+            // tray at all - measured when this check failed while
             // nothing was wrong with it. Said out loud and skipped, never
             // passed quietly: a check that depends on the state of the machine
             // around it has to say so, or an hour goes into hunting a
@@ -53,7 +53,7 @@ internal sealed partial class TrayIcon
             }
 
             // ⚠ The FIRST add is allowed to fail without failing the check, and
-            // that is not leniency. Measured 20.09.2026: while the shell is
+            // that is not leniency. Measured: while the shell is
             // restarting it answers ERROR_TIMEOUT (1460) or ERROR_NO_TOKEN
             // (1008) to everything, and the machine this runs on is somebody's
             // working desktop. What is being checked is what the app does when

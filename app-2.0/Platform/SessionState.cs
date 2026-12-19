@@ -13,7 +13,7 @@ namespace DaBtDynamicLock.Platform;
 /// "locked", watching would switch itself off for good; guessing "unlocked" can
 /// only ever lead to more locking, never less.
 ///
-/// There is no managed way to ask - measured 13.09.2026: SystemEvents.
+/// There is no managed way to ask - measured: SystemEvents.
 /// SessionSwitch is an event, so it says nothing about the state at startup,
 /// and .NET exposes nothing else. Hence the P/Invoke.
 /// </summary>
@@ -40,7 +40,7 @@ public static class SessionState
 
         // The desktop test answers a narrower question - is the secure desktop
         // in front RIGHT NOW - and that is only true while the lock screen is
-        // being drawn. Measured 29.08.2026: it reported "unlocked" one second
+        // being drawn. Measured: it reported "unlocked" one second
         // after every lock. Good enough as a fallback, useless as the main way.
         var desktop = FromInputDesktop();
         return desktop.Ok
@@ -51,7 +51,7 @@ public static class SessionState
     }
 
     /// <summary>
-    /// Asks Windows about the session itself. The main way since 29.08.2026.
+    /// Asks Windows about the session itself. The main way.
     /// </summary>
     private static Reading<bool> FromSession()
     {
@@ -68,7 +68,7 @@ public static class SessionState
             // the flags are one of the two documented values.
             //
             // EXACTLY, not "at least": a structure declared too short still
-            // fits inside the answer. Measured 13.09.2026 - shortening one
+            // fits inside the answer. Measured - shortening one
             // string by a character sailed past an "at least" check, and only
             // comparing the user name against the real account caught it.
             int expected = Marshal.SizeOf<WtsInfoEx>();

@@ -178,7 +178,7 @@ public static class Autostart
     ///
     /// Two triggers, each with one job. The logon trigger starts the app when
     /// the user signs in. The time trigger carries the five minute repeat that
-    /// brings a crashed app back - ⚠ NOT the logon trigger, measured 26.09.2026:
+    /// brings a crashed app back - ⚠ NOT the logon trigger, measured:
     /// a repeat there only starts when that trigger fires, at the next logon,
     /// and this task is always registered after logon. After every install the
     /// app could be killed and stay dead until the user signed in again.
@@ -296,7 +296,7 @@ public static class Autostart
     /// <summary>
     /// Does this task XML (as schtasks /Query /XML prints it) run as the user
     /// running now? Windows stores the principal as a SID - measured on this
-    /// machine 26.09.2026 - but DOMAIN\user is accepted too. Anything unreadable
+    /// machine - but DOMAIN\user is accepted too. Anything unreadable
     /// is "not ours", so a doubt can only leave a task alone, never delete it.
     /// </summary>
     public static bool OwnedByCurrentUser(string taskXml)

@@ -8,10 +8,10 @@
 # The file KEEPS THE NAME IT WAS PUBLISHED UNDER and nothing here renames it.
 # A WinUI 3 executable cannot be renamed: it finds its own XAML through
 # resources keyed to the executable's name, so a renamed copy dies on a
-# XamlParseException before it draws anything. Measured 13.09.2026 - and it is
+# XamlParseException before it draws anything. Measured - and it is
 # why installing copies this file in unchanged.
 #
-# Measured 13.09.2026, which is why it is built this way: an empty WinForms
+# Measured, which is why it is built this way: an empty WinForms
 # installer, self-contained, comes to 72 MB - more than the whole WinUI
 # application takes at 69 MB. A second program would have carried .NET twice.
 #
@@ -24,7 +24,7 @@
 [CmdletBinding()]
 param(
     # Where the finished setup goes. Empty = _output\setup in the project,
-    # where it is at hand (decided 26.09.2026). The project sits in a folder
+    # where it is at hand. The project sits in a folder
     # mirrored to the cloud, so every build uploads the file again - the price
     # of having it there. Only this one file comes here: the publish tree and
     # the compiler output stay outside the project.
@@ -114,7 +114,7 @@ if (-not (Test-Path $built)) {
 # Checked HERE, in the build folder, before it is copied anywhere: the check
 # writes its data beside the file, and beside the file in the project it sat
 # in a folder mirrored to the cloud, whose sync client held the settings file
-# and failed a save (26.09.2026). A file that fails also never replaces the
+# and failed a save. A file that fails also never replaces the
 # last good setup.
 #
 # Start-Process -Wait, because PowerShell does NOT wait for a windowed program:

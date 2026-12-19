@@ -34,7 +34,7 @@ public interface IAppHost
     /// This run exists to photograph the windows.
     ///
     /// ⚠ It must not remember the window's size, and must not open at a
-    /// remembered one. Measured on 20.09.2026: a picture run stored that its
+    /// remembered one. Measured: a picture run stored that its
     /// window had been maximised, the next one therefore opened maximised, and
     /// PrintWindow drew all nine screenshots black. It is the rule this project
     /// already has for made-up data, in another shape - a run that produces

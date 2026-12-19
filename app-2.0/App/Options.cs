@@ -18,8 +18,8 @@ public sealed record Options
     /// Set when this run is an installation or a removal rather than the app.
     ///
     /// There is no separate installer program in 2.0: the application IS the
-    /// installer, published as one file under another name. Measured on
-    /// 13.09.2026 - a second program would have had to carry its own copy of
+    /// installer, published as one file under another name. Measured:
+    /// a second program would have had to carry its own copy of
     /// .NET, which is 72 MB, more than the whole application takes.
     /// </summary>
     public SetupRole? Setup { get; init; }
@@ -183,7 +183,7 @@ public sealed record Options
     /// was the first attempt. A WinUI 3 executable CANNOT BE RENAMED: it finds
     /// its own XAML through resources keyed to the executable's name, so a
     /// renamed copy dies on a XamlParseException before it draws anything.
-    /// Measured 13.09.2026 - a copy called DaBtDynamicLock-kopie.exe failed the
+    /// Measured - a copy called DaBtDynamicLock-kopie.exe failed the
     /// same way a copy called ...-setup.exe did, in both a single-file and a
     /// multi-file publish, and copying the .deps.json and .runtimeconfig.json
     /// across under the new name changed nothing.
@@ -220,7 +220,7 @@ public sealed record Options
     /// Checked rather than trusted, because a path handed in from outside can
     /// arrive cut in half: a caller that forgets to quote a path with spaces
     /// leaves only the first word of it, and writing to that means writing
-    /// somewhere nobody meant. Measured on 13.09.2026, when exactly that
+    /// somewhere nobody meant. Measured when exactly that
     /// created a folder two levels up from the intended one.
     /// </summary>
     public string? WhyScreenshotFolderIsUnusable()

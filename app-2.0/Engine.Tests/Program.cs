@@ -105,7 +105,7 @@ internal static class EngineChecks
 
         // Something else holding the file for a moment - an antivirus scan, a
         // sync client - makes moving over it fail with "access denied". Seen
-        // 26.09.2026 when the self-check's settings sat in a folder mirrored
+        // when the self-check's settings sat in a folder mirrored
         // to the cloud: one switch was not saved. The save has to outlast a
         // brief hold, not give up on the first refusal.
         var held = new FileStream(path, FileMode.Open, FileAccess.Read,
@@ -462,7 +462,7 @@ internal static class EngineChecks
         /// <summary>
         /// Runs while the loop is between deciding to lock and locking - which
         /// is where a Windows notification and the menu rebuild really sit, and
-        /// on 20.08.2026 they took six seconds. Used to let the phone come back
+        /// once they took six seconds. Used to let the phone come back
         /// in that gap.
         /// </summary>
         public Action? DuringRefresh;
@@ -486,7 +486,7 @@ internal static class EngineChecks
         Check("watching, phone at the desk", "Ok/st_at_desk", r.View.Last);
 
         // Hibernation: no tick for eleven minutes. The silence that piled up
-        // says nothing about where the phone is - measured 20.08.2026, this
+        // says nothing about where the phone is - measured: this
         // produced "Locking (silence 0 s)" the moment the lid opened.
         //
         // The room is kept noisy ACROSS the gap on purpose. Without it the
@@ -544,7 +544,7 @@ internal static class EngineChecks
         for (int i = 0; i < 100; i++) r.Tick();     // 50 s with the switch off
         Check("switched off, nothing happens", "Off/st_off", r.View.Last);
 
-        // Found in use on 11.09.2026: the silence kept counting while nothing
+        // Found in use: the silence kept counting while nothing
         // was watched, so the first tick after switching back on found it long
         // past the threshold and locked at once, with no countdown.
         r.Cfg.Active = true;
@@ -562,7 +562,7 @@ internal static class EngineChecks
         Check("it locked", true, r.View.Statuses.Any(s => s.Contains("st_locked")));
 
         // Between the first decision and the lock sit a notification and the
-        // menu rebuild; on 20.08.2026 that took six seconds and the phone was
+        // menu rebuild; once that took six seconds and the phone was
         // back before the screen locked. The log read "Locking (silence 0 s)".
         var again = new Rig(scratch, "confirm2") { RoomKeepsChattering = true };
         again.Hear();
@@ -822,7 +822,7 @@ internal static class EngineChecks
             QuitMarker.FirstRefusal(folder));
 
         // ⚠ A NEW SIGN-IN ends the note - after signing out, a restart, or a
-        // "Shut down" with fast startup. Found in review on 26.09.2026: the
+        // "Shut down" with fast startup. Found in review: the
         // note used to hang on the uptime, which neither signing out nor fast
         // startup resets, so the app did not start the next morning.
         // Nothing in the comparison grows with time, so it also stays expired
@@ -1027,10 +1027,10 @@ internal static class EngineChecks
         Check("...and the lock stays held", 0, both.System.LocksAttempted);
 
         // ⚠ THE FILM ENDS AND THE COUNTDOWN HAS TO START OVER. Found in
-        // use on 26.09.2026: leaving full screen locked the screen THAT INSTANT,
+        // use: leaving full screen locked the screen THAT INSTANT,
         // with no countdown, because the silence had gone on piling up for the
         // whole film and was hours past the threshold. Same cause as unticking
-        // a Wi-Fi network on 11.09.2026 - a guard that holds the lock off is a
+        // a Wi-Fi network - a guard that holds the lock off is a
         // spell during which the silence says nothing about where the phone is.
         r.System.FullScreen = false;
         r.Tick();
@@ -1074,7 +1074,7 @@ internal static class EngineChecks
     /// The note at start-up about a crash the log could not write down.
     ///
     /// A crash inside WinUI ends the process before any .NET handler runs - not
-    /// one line in the log (measured 24.11.2026). Windows writes it down in its
+    /// one line in the log (measured). Windows writes it down in its
     /// own Application log, so the next start copies it over. Windows' answer
     /// is played here; Platform.Tests asks the real machine, and
     /// tools\check_crash_logged.ps1 crashes a real copy.
@@ -1089,7 +1089,7 @@ internal static class EngineChecks
         const string program = @"C:\Program Files\Da BT Dynamic Lock\DaBtDynamicLock.exe";
         var now = new DateTime(2026, 11, 24, 21, 11, 8, DateTimeKind.Utc);
 
-        // The crash of 24.11.2026 22:08 as Windows recorded it - the module
+        // A crash as Windows recorded it - the module
         // path holds the user's name, which has no business in a log that
         // gets attached to bug reports.
         var crash = new CrashRecord(new DateTime(2026, 11, 24, 21, 8, 4, DateTimeKind.Utc),

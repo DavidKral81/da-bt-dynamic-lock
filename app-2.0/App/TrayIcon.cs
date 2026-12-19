@@ -64,7 +64,7 @@ internal sealed partial class TrayIcon : IDisposable
         _taskbarCreated = Native.RegisterWindowMessageW("TaskbarCreated");
         if (_taskbarCreated == 0)
             // Never swallowed. Without this number the app is back to the
-            // behaviour of 18.09.2026 - the icon vanishes with the shell and
+            // old behaviour - the icon vanishes with the shell and
             // never returns - and that must not happen in silence.
             _startupTrouble = "The tray icon will not come back if the taskbar is "
                 + $"rebuilt: RegisterWindowMessage failed ({Marshal.GetLastWin32Error()}).";
@@ -80,7 +80,7 @@ internal sealed partial class TrayIcon : IDisposable
     /// ⚠ NOTHING MAY BE THROWN OUT OF HERE. Windows calls this across a native
     /// boundary, and an exception crossing back takes the whole process with
     /// it - no window, no log line, nothing to go on. Review found the guard
-    /// on only one branch (20.09.2026), while a click builds a WinUI window
+    /// on only one branch, while a click builds a WinUI window
     /// and another asks Task Scheduler a question; both can throw.
     /// </summary>
     private nint WindowProc(nint hWnd, uint msg, nint wParam, nint lParam)
@@ -100,7 +100,7 @@ internal sealed partial class TrayIcon : IDisposable
     {
         // The tray was rebuilt (the shell restarted, most often), so the icon
         // that was in it is gone and only this app can put it back. Nothing
-        // listened for this before, and the app measured on 18.09.2026 what
+        // listened for this before, and the app measured what
         // that costs: every update afterwards talked to an icon that no longer
         // existed, failed, and left one more icon behind - 3305 of them, until
         // Windows would hand out no more handles and the app died.
@@ -199,7 +199,7 @@ internal sealed partial class TrayIcon : IDisposable
     ///
     /// ⚠ THE OLD ICON IS RELEASED IN A finally, and that is the whole point.
     /// It used to be released on the last line, after the calls that can throw
-    /// - so every failed update leaked one icon. Measured on 18.09.2026 in the
+    /// - so every failed update leaked one icon. Measured in the
     /// worst possible way: 3305 failures in under three hours, and then a
     /// process with no handles left to open a window with. Whatever happens in
     /// between, the icon being replaced has to go.
