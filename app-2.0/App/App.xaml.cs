@@ -1157,8 +1157,9 @@ public partial class App : Application, IWatcherView, IWatcherSystem, IAppHost
     /// puts its own windows up full screen, which would hold the lock off and
     /// change the state the pictures are supposed to show.
     /// </summary>
-    public Reading<bool> FullScreenAppRunning() =>
-        MadeUpData ? new Reading<bool>(false) : FullScreenApp.Running();
+    public Reading<FullScreenAnswer> FullScreenAppRunning() =>
+        MadeUpData ? new Reading<FullScreenAnswer>(new FullScreenAnswer(false))
+            : FullScreenApp.Running();
 
     public Reading<WifiConnection?> CurrentNetwork() => WifiNetwork.Current();
 

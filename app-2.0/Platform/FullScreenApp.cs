@@ -3,6 +3,15 @@ using System.Runtime.InteropServices;
 namespace DaBtDynamicLock.Platform;
 
 /// <summary>
+/// Whether something fills the screen, and which check said so.
+///
+/// <see cref="Source"/> goes to the log: the answer comes either from Windows
+/// itself or from measuring the window in front, and when the guard holds the
+/// lock off with nobody there, the log has to tell which of the two was wrong.
+/// </summary>
+public readonly record struct FullScreenAnswer(bool Running, string? Source = null);
+
+/// <summary>
 /// Is something filling the whole screen right now - a video, a presentation,
 /// a game?
 ///
@@ -17,7 +26,7 @@ namespace DaBtDynamicLock.Platform;
 /// </summary>
 public static class FullScreenApp
 {
-    public static Reading<bool> Running()
+    public static Reading<FullScreenAnswer> Running()
     {
         // Windows already answers this for its own notifications, and it is the
         // answer that matches what the user means: it covers exclusive
@@ -25,73 +34,94 @@ public static class FullScreenApp
         // blown up to fill the screen.
         int result = SHQueryUserNotificationState(out QUNS state);
         if (result != 0)
-            return Reading<bool>.Failed(false,
+            return Reading<FullScreenAnswer>.Failed(new FullScreenAnswer(false),
                 $"SHQueryUserNotificationState failed (0x{result:X8}) - "
                 + "assuming nothing is full screen");
 
         switch (state)
         {
             case QUNS.Busy:
+                return Said("Windows reports a full-screen app or presentation settings");
             case QUNS.RunningD3DFullScreen:
+                return Said("Windows reports a full-screen game (D3D)");
             case QUNS.PresentationMode:
+                return Said("Windows reports presentation mode");
             case QUNS.App:
-                return new Reading<bool>(true);
+                return Said("Windows reports a Store app in front");
 
             // The screen is locked or a screen saver is on. Not full screen,
             // and the loop pauses on a locked screen anyway.
             case QUNS.NotPresent:
-                return new Reading<bool>(false);
+                return new Reading<FullScreenAnswer>(new FullScreenAnswer(false));
         }
 
         // Windows says notifications are fine, which is not quite the same
         // question: a browser playing a video full screen has been seen to
         // answer that way. So the foreground window is measured against the
         // screen it is on.
-        return new Reading<bool>(ForegroundCoversItsScreen());
+        string? covering = ForegroundCoveringItsScreen();
+        return covering is null
+            ? new Reading<FullScreenAnswer>(new FullScreenAnswer(false))
+            : Said($"the window in front (class {covering}) covers its screen");
     }
 
+    private static Reading<FullScreenAnswer> Said(string source) =>
+        new(new FullScreenAnswer(true, source));
+
     /// <summary>
-    /// Does the window in front cover the whole of its monitor?
+    /// The class name of the window in front when it covers the whole of its
+    /// monitor, otherwise null. The class name, not the title: it says which
+    /// program it was, and the title can be anything the user has open.
     ///
-    /// The desktop itself always does, so it is ruled out by class name - it is
-    /// the one window that is full screen and means the opposite.
+    /// The desktop itself always covers the screen, so it is ruled out by class
+    /// name - it is the one window that is full screen and means the opposite.
     /// </summary>
-    private static bool ForegroundCoversItsScreen()
+    private static string? ForegroundCoveringItsScreen()
     {
         nint window = GetForegroundWindow();
         if (window == 0)
-            return false;
+            return null;
 
         var className = new System.Text.StringBuilder(64);
-        if (GetClassNameW(window, className, className.Capacity) > 0)
-        {
-            string name = className.ToString();
-            // Progman and WorkerW are the desktop; Shell_TrayWnd is the task
-            // bar. All three fill a screen and none of them is somebody
-            // watching something.
-            if (name is "Progman" or "WorkerW" or "Shell_TrayWnd")
-                return false;
-        }
+        string name = GetClassNameW(window, className, className.Capacity) > 0
+            ? className.ToString() : "unknown";
+        // Progman and WorkerW are the desktop; Shell_TrayWnd is the task
+        // bar. All three fill a screen and none of them is somebody
+        // watching something.
+        if (name is "Progman" or "WorkerW" or "Shell_TrayWnd")
+            return null;
 
+        return ShapeOf(window) is WindowShape shape && CountsAsFullScreen(shape)
+            ? name : null;
+    }
+
+    /// <summary>
+    /// What the check needs to know about a window, read from Windows - or null
+    /// when any part of it cannot be read, which then means "not full screen".
+    /// Public so a test can read a window it made itself.
+    /// </summary>
+    public static WindowShape? ShapeOf(nint window)
+    {
         if (!GetWindowRect(window, out Rect rect))
-            return false;
+            return null;
 
         nint monitor = MonitorFromWindow(window, MonitorDefaultToNearest);
         var info = new MonitorInfo { cbSize = (uint)Marshal.SizeOf<MonitorInfo>() };
         if (monitor == 0 || !GetMonitorInfoW(monitor, ref info))
-            return false;
+            return null;
 
-        // A window on screen always carries WS_VISIBLE, so a style of 0 can only
-        // be a failed reading (the window went in the meantime) - and a failed
-        // reading means "not full screen", as everywhere in this class.
+        // Every window carries some style - a caption, a border, WS_POPUP - so a
+        // style of 0 can only be a failed reading (the window went in the
+        // meantime), and a failed reading means "not full screen", as
+        // everywhere in this class.
         int style = GetWindowLongW(window, GwlStyle);
         if (style == 0)
-            return false;
+            return null;
         bool resizableFrame = (style & WsThickFrame) != 0;
-        return CountsAsFullScreen(new WindowShape(
+        return new WindowShape(
             rect.Left, rect.Top, rect.Right, rect.Bottom,
             info.rcMonitor.Left, info.rcMonitor.Top, info.rcMonitor.Right, info.rcMonitor.Bottom,
-            resizableFrame));
+            resizableFrame);
     }
 
     /// <summary>What the check needs to know about the window in front.</summary>

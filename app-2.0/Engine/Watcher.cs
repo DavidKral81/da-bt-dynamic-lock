@@ -52,7 +52,7 @@ public interface IWatcherSystem
     Reading<double> IdleSeconds();
 
     /// <summary>Is something filling the screen - a video, a presentation, a game?</summary>
-    Reading<bool> FullScreenAppRunning();
+    Reading<FullScreenAnswer> FullScreenAppRunning();
 
     Reading<WifiConnection?> CurrentNetwork();
     Reading<bool> LockScreen();
@@ -335,13 +335,17 @@ public sealed class Watcher
     /// Which guard holds the lock off, for the log. The caller asks the same two
     /// questions Decide() asks, from the same place, so the two cannot disagree.
     /// </summary>
-    private static string GuardText(bool typing, bool screen)
+    private string GuardText(bool typing, bool screen)
     {
+        // Which check saw the full screen - Windows itself or the measured
+        // window in front. If the guard ever holds the lock off with nobody
+        // there, this is what tells which of the two was wrong.
+        string fills = $"something fills the screen: {_fullScreenSource ?? "no check named"}";
         return (typing, screen) switch
         {
-            (true, true) => "the mouse or keyboard is in use and something fills the screen",
+            (true, true) => $"the mouse or keyboard is in use and {fills}",
             (true, false) => "the mouse or keyboard is in use",
-            _ => "something fills the screen",
+            _ => fills,
         };
     }
 
@@ -543,10 +547,14 @@ public sealed class Watcher
         }
 
         _fullScreenCheckFailed = false;
-        return reading.Value;
+        _fullScreenSource = reading.Value.Source;
+        return reading.Value.Running;
     }
 
     private bool _fullScreenCheckFailed;
+
+    /// <summary>Which check said something fills the screen, on the last tick.</summary>
+    private string? _fullScreenSource;
 
     /// <summary>
     /// Null does not mean zero - it means the reading was deliberately

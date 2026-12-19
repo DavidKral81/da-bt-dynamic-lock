@@ -288,7 +288,37 @@ internal static class PlatformChecks
         if (reading.Problem is not null)
             Console.WriteLine($"        ({reading.Problem})");
         Console.WriteLine($"        (right now it says: "
-            + $"{(reading.Value ? "yes, something is full screen" : "no")})");
+            + $"{(reading.Value.Running ? "yes - " + reading.Value.Source : "no")})");
+
+        // What the check reads from a real window: its rectangle, its monitor
+        // and its style. Two windows made here, never shown (no WS_VISIBLE), so
+        // nothing flashes on the screen of whoever runs this. A shape read
+        // wrongly - a style bit mixed up, a field shifted - would pass every
+        // case below that only feeds made-up shapes to the decision.
+        int width = GetSystemMetrics(0), height = GetSystemMetrics(1);
+        nint framed = CreateWindowExW(0, "STATIC", "", WsOverlappedWindow,
+            0, 0, width, height, 0, 0, 0, 0);
+        nint frameless = CreateWindowExW(0, "STATIC", "", WsPopup,
+            0, 0, width, height, 0, 0, 0, 0);
+        try
+        {
+            Check("a window can be made to read", true, framed != 0 && frameless != 0);
+            var withFrame = FullScreenApp.ShapeOf(framed);
+            var without = FullScreenApp.ShapeOf(frameless);
+            Check("...a window with a resizable frame reads as one", true,
+                withFrame?.ResizableFrame);
+            Check("...a popup window reads as frameless", false, without?.ResizableFrame);
+            Check("...and, as big as the primary monitor, counts as full screen", true,
+                without is { } w && FullScreenApp.CountsAsFullScreen(w));
+        }
+        finally
+        {
+            if (framed != 0) DestroyWindow(framed);
+            if (frameless != 0) DestroyWindow(frameless);
+        }
+        // A window that has gone is not read as anything - and "not read"
+        // means "not full screen".
+        Check("a window that has gone is not read", null, FullScreenApp.ShapeOf(framed));
 
         // Shapes of real windows, measured (125 % / 150 %, so the numbers are
         // scaled). ⚠ The first one held the lock off with nobody at the desk:
@@ -585,4 +615,21 @@ internal static class PlatformChecks
                 history.Count > 0 && history.Samples()[0].Rssi < 0);
         Console.WriteLine($"        ({history.Count} readings recorded in 8 s)");
     }
+
+    // ------------------------------------- windows made to be read, never shown
+
+    const uint WsOverlappedWindow = 0x00CF0000;    // caption, menu, resizable frame
+    const uint WsPopup = 0x80000000;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll",
+        CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern nint CreateWindowExW(uint exStyle, string className, string title,
+        uint style, int x, int y, int width, int height,
+        nint parent, nint menu, nint instance, nint param);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool DestroyWindow(nint window);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern int GetSystemMetrics(int index);
 }

@@ -409,12 +409,16 @@ internal static class EngineChecks
         public Reading<bool> IsScreenLocked() => new(ScreenLocked);
         public Reading<double> IdleSeconds() => new(Idle);
 
-        public Reading<bool> FullScreenAppRunning()
+        /// <summary>Which check said so - Windows itself or the window in front.</summary>
+        public string FullScreenSource = "Windows reports presentation mode";
+
+        public Reading<FullScreenAnswer> FullScreenAppRunning()
         {
             FullScreenAsked++;
             return FullScreenProblem is null
-                ? new Reading<bool>(FullScreen)
-                : Reading<bool>.Failed(false, FullScreenProblem);
+                ? new Reading<FullScreenAnswer>(new FullScreenAnswer(FullScreen,
+                    FullScreen ? FullScreenSource : null))
+                : Reading<FullScreenAnswer>.Failed(new FullScreenAnswer(false), FullScreenProblem);
         }
 
         public Reading<WifiConnection?> CurrentNetwork() =>
@@ -905,6 +909,49 @@ internal static class EngineChecks
         Check("a change takes the countdown box down", false, mid.View.CountdownVisible);
         for (int i = 0; i < 40; i++) mid.Tick();    // 20 s, under the new 30
         Check("...and nothing locks before the new time", 0, mid.System.LocksAttempted);
+
+        // Changed during a manual pause: the pause must go on - the restart
+        // is of the measured silence, not of the user's own choice to pause -
+        // and once it runs out, a countdown comes first, not an instant lock.
+        var paused = new Rig(scratch, "silence-in-pause", dryRun: false);
+        paused.Hear();
+        paused.Tick();
+        paused.RoomKeepsChattering = true;
+        paused.Watch.PauseFor(60);
+        for (int i = 0; i < 60; i++) paused.Tick();     // 30 s into the pause
+        paused.Cfg.SilenceSeconds = 10;
+        paused.Tick();
+        Check("a change during a pause keeps the pause", true,
+            paused.View.Last.EndsWith("/st_paused") && paused.Watch.PauseLeft > 0);
+        while (paused.Watch.PauseLeft > 0) paused.Tick();   // the pause runs out
+        Check("...nothing locked during it", 0, paused.System.LocksAttempted);
+        paused.Tick();
+        Check("...and the first ticks after it do NOT lock", 0, paused.System.LocksAttempted);
+        for (int i = 0; i < 30; i++) paused.Tick();     // 15 s, limit 10
+        Check("...then the countdown comes", true, paused.View.CountdownShown > 0);
+        Check("...and the lock", true, paused.System.LocksAttempted > 0);
+
+        // Changed on a saved network: nothing locks there, and leaving it
+        // still starts the silence over.
+        var home = new Rig(scratch, "silence-on-network", dryRun: false);
+        home.Cfg.TrustedNetworkPause = true;
+        home.Cfg.TrustedNetworks.Add(new TrustedNetwork
+            { Ssid = "Home", Bssid = "AA:BB:CC:DD:EE:FF" });
+        home.System.Network = new WifiConnection("Home", "AA:BB:CC:DD:EE:FF");
+        home.Hear();
+        home.Tick();
+        home.RoomKeepsChattering = true;
+        for (int i = 0; i < 60; i++) home.Tick();       // 30 s of silence
+        home.Cfg.SilenceSeconds = 10;
+        for (int i = 0; i < 20; i++) home.Tick();
+        Check("a change on a saved network locks nothing", 0, home.System.LocksAttempted);
+        Check("...and the network still holds", "Off/st_trusted_network", home.View.Last);
+        home.System.Network = null;
+        home.Tick();
+        Check("...leaving it does NOT lock at once", 0, home.System.LocksAttempted);
+        for (int i = 0; i < 30; i++) home.Tick();       // 15 s, limit 10
+        Check("...then the countdown and the lock come", true,
+            home.View.CountdownShown > 0 && home.System.LocksAttempted > 0);
     }
 
     /// <summary>
@@ -940,6 +987,11 @@ internal static class EngineChecks
         // together from the settings file.
         Check("the log says the full-screen guard holds the lock off, once", 1,
             r.LogText.Split("Locking held off - something fills the screen").Length - 1);
+        // ...and which check said so: Windows itself, or the measured window in
+        // front. When the guard holds the lock off with nobody there, that is
+        // the one thing the log has to tell - which of the two was wrong.
+        Check("...and which check said something fills it", true,
+            r.LogText.Contains("something fills the screen: Windows reports presentation mode"));
 
         var typing = new Rig(scratch, "typing-guard", dryRun: false);
         typing.Cfg.IdleGuard = true;

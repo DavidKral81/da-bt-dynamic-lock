@@ -30,7 +30,9 @@ there and nowhere else.
   Only a window without a resizable frame counts now - a video, a game or a
   browser switched to full screen.
 - **The log says when a safeguard starts holding the lock off, and which.**
-  Until now only its end was written down.
+  Until now only its end was written down. For the full-screen safeguard it
+  also says which check saw the full screen: Windows itself, or the window in
+  front measured against its monitor (with that window's class name).
 
 ## 2.0.2 — 30 Nov 2026
 
