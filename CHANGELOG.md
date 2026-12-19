@@ -222,9 +222,9 @@ being heard. How it is built, and what it looks like, have.
 
 - **The app now knows the screen is locked for as long as it is locked.** The
   check asked whether the secure desktop was in front, which is true only while
-  the lock screen is being drawn — cross-checked against the Winlogon log on
-  29 Aug 2026, the session was locked for 10 h 40 min and the app saw it for
-  one second of that. Everything built on it was therefore running blind: the
+  the lock screen is being drawn — cross-checked against the Winlogon log, one
+  night the session was locked for 10 h 40 min and the app saw it for one
+  second of that. Everything built on it was therefore running blind: the
   pause introduced in 1.4 lasted a second, and the screen went on being
   "locked" again through the night. Windows is now asked for the session's own
   lock state (`WTSQuerySessionInformation`), with the old desktop test kept as
@@ -236,7 +236,7 @@ being heard. How it is built, and what it looks like, have.
   app now checks what the radio hears from *any* device: when that is nothing
   at all, the lock waits, the scanner is restarted and the silence is measured
   again. Bounded to two hold-offs in a row, so a genuinely quiet room cannot
-  switch the guard off. Measured on 29 Aug 2026: a lock landed with the phone
+  switch the guard off. Measured: a lock landed with the phone
   on the desk while the radio heard 3 advertisements from 1 device in 15 s,
   where the honest locks that night had 29–37 from 4–5 devices.
 
@@ -265,7 +265,7 @@ being heard. How it is built, and what it looks like, have.
   screen was locked, a single advertisement from the phone started the whole
   cycle again: after the delay a countdown box was drawn where the lock screen
   hid it, and then the screen was "locked" a second time, which does nothing.
-  Between 19 and 22 Aug 2026 that accounted for 41 of the 68 locks recorded in
+  Over four days that accounted for 41 of the 68 locks recorded in
   the log. Watching now pauses while the screen is locked, and the delay starts
   from zero when it is unlocked — so finishing your password is never followed
   by an immediate lock.

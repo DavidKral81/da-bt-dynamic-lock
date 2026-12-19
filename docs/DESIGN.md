@@ -3,7 +3,7 @@
 Why the app works the way it does. Every number here was measured, not
 guessed — the thresholds in the app are derived from these runs.
 
-## The measurements (14–15 Aug 2026)
+## The measurements (made before version 1.0)
 
 Windows laptop, Android phone, ordinary flat and office. Samples counted over
 five-minute windows.
@@ -83,12 +83,12 @@ both lock the screen. So every advertisement is counted, whatever device it
 came from, and the log says how many the radio picked up when a countdown
 starts and when the watchdog restarts the scanner. A countdown beginning
 beside `radio heard 0 advertisements from 0 devices` is a lock nobody earned;
-beside a hundred, the phone really did fall silent. What prompted it: between
-19 and 22 Aug 2026 the phone came back within 0–9 s of a scanner restart
+beside a hundred, the phone really did fall silent. What prompted it: over
+four days of logs the phone came back within 0–9 s of a scanner restart
 thirteen times, which a restart cannot cause.
 
 **And that count now decides, not just explains.** Once the log could tell the
-two apart, the first measurement settled it: on 29 Aug 2026 the screen locked
+two apart, the first measurement settled it: the screen locked
 with the phone lying on the desk while the radio was hearing 3 advertisements
 from 1 device in 15 s, where the same night's honest locks had 29–37 from 4–5.
 So a lock is held off when the radio hears next to nothing from anyone, the
@@ -101,9 +101,9 @@ in `decide()`, which stays pure and knows nothing about radios.
 test for a plain user app is to ask for the input desktop: Windows hands the
 secure one to nobody, so a refusal means the lock screen is in front. It works,
 and it answers the wrong question — the secure desktop is in front only while
-the lock screen is actually drawn. Cross-checked against the Winlogon log on
-29 Aug 2026: the session was locked for 10 h 40 min overnight and the desktop
-test reported it for one second. So `WTSQuerySessionInformation` is asked for
+the lock screen is actually drawn. Cross-checked against the Winlogon log:
+one night the session was locked for 10 h 40 min and the desktop test
+reported it for one second. So `WTSQuerySessionInformation` is asked for
 the session's own lock flag, which lasts as long as the lock does; the desktop
 test remains as a fallback for when that call fails. The layout of the
 structure Windows fills in is verified by a test, because getting the padding
@@ -113,7 +113,7 @@ wrong reads as plausible rubbish rather than as an error.
 for the phone, and a single advertisement used to re-arm it — so behind the
 lock screen the full cycle ran again: a countdown box drawn where nobody could
 see it, then a second "lock" that does nothing. Cross-checking the app's log
-against the Windows Winlogon events for 19–22 Aug 2026 put 41 of 68 recorded
+against the Windows Winlogon events over four days put 41 of 68 recorded
 locks in that category. Which state the session is in is answered as described
 above — the session flag first, the desktop test only as a fallback. Any error
 counts as "not locked", because guessing "locked" when the check itself broke
@@ -165,12 +165,12 @@ recognises what it is being asked to do from where it is running, and
 installing means putting that one file in place.
 
 **A logon task that repeats, because "restart on failure" does not cover a
-crash.** Measured on 18 Sep 2026, after the application died: Task Scheduler
+crash.** Measured after the application had died: Task Scheduler
 recorded the failing exit code and started nothing — that setting is about a
 task that cannot be *started*. A five-minute repeat brings watching back
 instead. It hangs on a time trigger, not on the logon one: a repeat on a
 logon trigger only starts at the next sign-in, and the task is always created
-after one — measured on 26 Sep 2026, when a killed application stayed dead
+after one — measured when a killed application stayed dead
 and Task Scheduler showed no next run. Quitting deliberately leaves a note
 that the repeat respects, so the repeat cannot overrule the person. The note
 carries the moment the user signed in, as Windows reports it, and holds only
