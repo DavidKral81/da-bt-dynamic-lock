@@ -551,6 +551,51 @@ internal static class EngineChecks
         r.Tick();
         Check("switching back on starts the silence over", true, r.Watch.Silence() < 1);
         Check("...so there is no instant lock", "Ok/st_at_desk", r.View.Last);
+
+        // The log has to say when watching STOPPED, not only when it resumed: a
+        // computer that never locked on a saved network left nothing in the log
+        // to explain it, and the reason had to be guessed from what was missing.
+        const string stopped = "Watching stopped - ";
+        static int Lines(Rig rig, string text) => rig.LogText.Split(text).Length - 1;
+        Check("the log says it was switched off, once", 1, Lines(r, stopped + "switched off"));
+
+        var home = new Rig(scratch, "stopped-wifi", dryRun: false) { RoomKeepsChattering = true };
+        home.Cfg.TrustedNetworkPause = true;
+        home.Cfg.TrustedNetworks.Add(new TrustedNetwork
+            { Ssid = "HomeNetName", Bssid = "AA:BB:CC:DD:EE:FF" });
+        home.Hear();
+        home.Tick();
+        Check("while watching, no such line", 0, Lines(home, stopped));
+        home.System.Network = new WifiConnection("HomeNetName", "AA:BB:CC:DD:EE:FF");
+        for (int i = 0; i < 100; i++) home.Tick();
+        Check("arriving on a saved network is logged, once", 1,
+            Lines(home, stopped + "connected to a saved Wi-Fi network"));
+        Check("...without its name or address", false,
+            home.LogText.Contains("HomeNetName") || home.LogText.Contains("AA:BB:CC"));
+
+        // Behind the lock screen nothing is watched anyway. After unlocking the
+        // log says "the silence is measured again from now", which on its own
+        // reads as if watching went on.
+        home.System.ScreenLocked = true;
+        for (int i = 0; i < 10; i++) home.Tick();
+        Check("locking the screen adds no line", 1, Lines(home, stopped));
+        home.System.ScreenLocked = false;
+        for (int i = 0; i < 10; i++) home.Tick();
+        Check("unlocking on the saved network says it again, once", 2, Lines(home, stopped));
+
+        // One reason taking over from another is a new line; the later one is
+        // what explains the hours that follow.
+        home.Watch.PauseFor(15 * 60);
+        for (int i = 0; i < 10; i++) home.Tick();
+        Check("a pause is logged with its length", 1, Lines(home, stopped + "paused for 15 min"));
+
+        // The guards have their own line and must not be reported twice.
+        var film = new Rig(scratch, "stopped-guard", dryRun: false) { RoomKeepsChattering = true };
+        film.Cfg.FullScreenGuard = true;
+        film.System.FullScreen = true;
+        film.Hear();
+        for (int i = 0; i < 100; i++) film.Tick();
+        Check("a guard holding the lock off is not 'stopped'", 0, Lines(film, stopped));
     }
 
     static void CheckLockIsConfirmed(string scratch)

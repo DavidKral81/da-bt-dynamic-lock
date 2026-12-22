@@ -33,6 +33,10 @@ there and nowhere else.
   Until now only its end was written down. For the full-screen safeguard it
   also says which check saw the full screen: Windows itself, or the window in
   front measured against its monitor (with that window's class name).
+- **The log says when watching stops, and why**: switched off, paused (and for
+  how long), or connected to a saved Wi-Fi network (never which one). Until now
+  only the return to watching was written down, so a computer that did not lock
+  on a saved network left nothing in the log to explain it.
 
 ## 2.0.2 — 30 Nov 2026
 

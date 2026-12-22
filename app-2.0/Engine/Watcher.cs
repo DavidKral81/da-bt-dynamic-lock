@@ -267,8 +267,16 @@ public sealed class Watcher
         _typingHeld = typing;
         _screenHeld = screen;
 
-        _notWatching = DecisionMaker.NotWatching.Contains(decision.Reason)
+        // Say when watching stops and why - the other end of "Watching resumed".
+        // Without it a computer left open on a saved network had nothing in the
+        // log to explain it. Said again after unlocking the screen (the reason
+        // in between is the lock screen), because "Screen unlocked - the silence
+        // is measured again" on its own reads as if watching went on.
+        string? notWatching = DecisionMaker.NotWatching.Contains(decision.Reason)
             ? decision.Reason : null;
+        if (notWatching != _notWatching && StoppedText(notWatching, pause) is string stopped)
+            _log.Write($"Watching stopped - {stopped}.");
+        _notWatching = notWatching;
 
         // Starting and cancelling a countdown are both logged, so it can be
         // checked afterwards that a lock really was preceded by a warning.
@@ -348,6 +356,20 @@ public sealed class Watcher
             _ => fills,
         };
     }
+
+    /// <summary>
+    /// Why nothing is watched, for the log; null when there is nothing to say.
+    /// The guards are left out on purpose: they have a line of their own
+    /// ("Locking held off"). The network is never named - the log gets attached
+    /// to bug reports.
+    /// </summary>
+    private static string? StoppedText(string? reason, double pauseLeft) => reason switch
+    {
+        "off" => "switched off in the settings",
+        "paused" => $"paused for {pauseLeft / 60:F0} min",
+        "trusted_network" => "connected to a saved Wi-Fi network, where nothing is locked",
+        _ => null,
+    };
 
     private bool HeldOffByDeafRadio()
     {
